@@ -1,0 +1,18 @@
+{
+  "fuentes": "iProfesional (PropData) y Mercado Libre; referencia CABA y GBA",
+  "meses": [
+    {
+      "mes": "2026-11",
+      "nombre": "noviembre 2026",
+      "mo": 0,
+      "nota": "Precios de arranque de la app.",
+      "mat": {
+        "latInt20": 110000, "latInt4": 30000,
+        "latTec20": 95000, "latTec4": 26000,
+        "latExt20": 150000, "latExt4": 40000,
+        "enduidoMat": 55000, "fijadorMat": 28000,
+        "esmalte": 22000, "lija": 1200, "cinta": 4500, "nylon": 6000
+      }
+    }
+  ]
+}

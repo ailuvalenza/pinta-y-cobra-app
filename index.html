@@ -172,7 +172,8 @@ var CODIGOS = {
   bar:'d9a9d6daa2785fec32844be7ea2f59e7a79515879c06b972c83dd20b5e6bbaa0',
   cli:'2e3deb188168747d9d139b72cc6251bc3e4c14ef0308c666e9e499e7974fa968',
   adi:'4859f6d3a5f89bb0a9fbd8a150ec9db56e74c445855d605377cef22c27adc934',
-  mod:'4c00409396b7bda518e0ab7144e1dccf26796a16301bb90eab776ac4fdfb7cd2'
+  mod:'4c00409396b7bda518e0ab7144e1dccf26796a16301bb90eab776ac4fdfb7cd2',
+  aum:'8a9cbe05ef5f2515196ad79d1203bd757ff463dd615328aaae3c82dc4fa3feec'
 };
 var TOOLS = {
   lista:{e:'🧾', t:'Lista de Material para el Cliente', d:'La lista exacta de latas, enduido y lijas para que el cliente compre sin que sobre ni falte.'},
@@ -181,10 +182,18 @@ var TOOLS = {
   bar:{e:'🥊', t:'Que No Te Gane el Baratero', d:'Qué contestar cuando te dicen «está caro» u «otro me cobra menos», con los números de ese presupuesto, y a quién escribirle hoy para que no quede en visto.'},
   cli:{e:'📣', t:'Que Te Busquen a Vos', d:'Publicaciones listas para Marketplace y grupos del barrio, volantes para imprimir, WhatsApp Business armado y mensajes para que tus clientes te recomienden.'},
   adi:{e:'💵', t:'Nunca Más Trabajo Gratis', d:'Adicionales con el OK del cliente por escrito antes de hacerlos, pagos y saldo al día, acta de entrega en PDF y mensajes para cobrar el saldo.'},
-  mod:{e:'🧱', t:'No Digas Más «Eso No lo Hago»', d:'Durlock, membrana, techos de chapa, hidrolavado y pisos: con sus precios, sus materiales y cómo presupuestarlos, dentro del mismo presupuesto.'}
+  mod:{e:'🧱', t:'No Digas Más «Eso No lo Hago»', d:'Durlock, membrana, techos de chapa, hidrolavado y pisos: con sus precios, sus materiales y cómo presupuestarlos, dentro del mismo presupuesto.'},
+  aum:{e:'📈', t:'Que No Te Coman los Aumentos', d:'Cada mes tus precios de materiales y mano de obra se ponen al día con un toque, los presupuestos que ya mandaste no cambian y la app te avisa cuál venció antes de que el cliente te diga que sí.'}
 };
 var TOOLS_PRES = ['lista', 'sena', 'opc', 'bar', 'adi'];
-var TOOLS_TODAS = ['lista', 'sena', 'opc', 'bar', 'cli', 'adi', 'mod'];
+var TOOLS_TODAS = ['lista', 'sena', 'opc', 'bar', 'cli', 'adi', 'mod', 'aum'];
+
+/* ============ Precios del mes (Que No Te Coman los Aumentos) ============
+   precios.json (mismo sitio) trae un mes por entrada: {mes:'AAAA-MM', nombre, mat:{id:precio}, mo:% del mes, nota}.
+   Los materiales suben en la misma proporción que la referencia, sobre el precio propio del pintor (no se pisan sus precios).
+   La mano de obra sube el % acumulado de los meses que faltaban. */
+var MES_BASE = '2026-11';
+var PJ = null;
 
 /* ============ Otros trabajos (OTO 4) ============
    Referencias CABA y GBA, mediados de 2026 (servidos.ar; Easy para membrana): el pintor los cambia por los suyos.
@@ -208,7 +217,7 @@ var NOMBRES_AMB = ['Living','Comedor','Dormitorio','Cocina','Baño','Pasillo','F
 /* ============ Estado ============ */
 function estadoNuevo(){
   var pr = {}; for (var k in PR0) pr[k] = PR0[k];
-  return {v:1, listo:false, datos:{nombre:'', empresa:'', tel:'', zona:''}, precios:pr, aj:JSON.parse(JSON.stringify(AJ0)), pres:[], num:0, unlock:{}};
+  return {v:1, listo:false, datos:{nombre:'', empresa:'', tel:'', zona:''}, precios:pr, aj:JSON.parse(JSON.stringify(AJ0)), pres:[], num:0, unlock:{}, aum:{mes:MES_BASE}};
 }
 function cargar(){
   try {
@@ -217,7 +226,7 @@ function cargar(){
       for (var k in PR0) if (!(k in s.precios)) s.precios[k] = PR0[k];
       for (var j in AJ0) if (!(j in s.aj)) s.aj[j] = AJ0[j];
       if (s.aj.rindeFijador === 40) s.aj.rindeFijador = AJ0.rindeFijador;
-      s.unlock = s.unlock || {}; s.pres = s.pres || []; s.datos = s.datos || {};
+      s.unlock = s.unlock || {}; s.pres = s.pres || []; s.datos = s.datos || {}; s.aum = s.aum || {mes:MES_BASE};
       return s;
     }
   } catch (e) {}
@@ -326,8 +335,48 @@ function msg(titulo, txt, tel, segK){
     '<div class="acc"><button class="btn verde chico" data-act="waTxt" data-i="' + i + '">💬 WhatsApp</button><button class="btn borde chico" data-act="copiar" data-i="' + i + '">📋 Copiar</button></div></div>';
 }
 /* Avisos del inicio: seguimiento (OTO 1) y saldos (OTO 3) */
+/* Precios del mes: qué falta actualizar */
+function aumPend(){
+  if (!PJ || !PJ.meses || !PJ.meses.length) return null;
+  var ms = PJ.meses.slice().sort(function(a, b){ return a.mes < b.mes ? -1 : 1; });
+  var last = ms[ms.length - 1], desde = (S.aum && S.aum.mes) || MES_BASE;
+  if (last.mes <= desde) return null;
+  var ref = ms.filter(function(m){ return m.mes === desde; })[0] || ms[0], mo = 1;
+  ms.forEach(function(m){ if (m.mes > desde) mo *= 1 + num(m.mo) / 100; });
+  var it = [];
+  for (var id in last.mat) {
+    if (!P[id] || !(num(ref.mat[id]) > 0) || !(num(S.precios[id]) > 0)) continue;
+    var f = num(last.mat[id]) / num(ref.mat[id]);
+    if (Math.abs(f - 1) > 0.004) it.push({id:id, f:f, antes:S.precios[id], nuevo:r100(S.precios[id] * f)});
+  }
+  return {last:last, mo:mo - 1, it:it};
+}
+/* Los presupuestos ya mandados se quedan con los precios que vio el cliente */
+function congelar(){
+  S.pres.forEach(function(p){ if (p.estado !== 'borrador' && !p.precios) p.precios = JSON.parse(JSON.stringify(S.precios)); });
+}
+function vencido(p){ return Date.now() > p.ts + num(S.aj.validez) * 86400000; }
+function cargarPJ(){
+  if (DEMO || !window.fetch) return;
+  fetch('precios.json?v=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d) { PJ = d; if (V.v === 'inicio' || V.v === 'aum') rerender(); } }).catch(function(){});
+}
+function pctTxt(f){ var n = Math.round((f - 1) * 1000) / 10; return (n > 0 ? '+' : '') + n.toLocaleString('es-AR') + ' %'; }
+
 function avisosHoy(){
   var h = '';
+  if (S.unlock.aum) {
+    var a = aumPend();
+    if (a) h += '<div class="aviso"><b>📈 Llegaron los precios de ' + esc(a.last.nombre) + '</b><br>' +
+      (a.it.length ? 'Cambiaron ' + a.it.length + ' materiales' : 'Los materiales no cambiaron') +
+      (a.mo > 0 ? ' y la mano de obra tiene que subir ' + pctTxt(1 + a.mo) : '') +
+      '. Si no los actualizás, tus próximos presupuestos salen baratos.' +
+      '<button class="btn" style="margin-top:8px" data-go="aum">Ver y actualizar</button></div>';
+    var ven = S.pres.map(completar).filter(function(p){ return p.estado === 'enviado' && vencido(p); });
+    if (ven.length) h += '<div class="info"><b>⏰ Presupuestos vencidos</b><br>Si te dicen que sí ahora, cobrás con precios viejos. Actualizalos antes.' + ven.map(function(p){
+      return '<button class="pres" style="margin-top:8px" data-go="ver" data-id="' + p.id + '"><div><b>' + esc(p.cliente.nombre || 'Sin nombre') + '</b><small>Venció el ' + vence(p) + '</small></div><div class="der"><b>' + plata(calc(p).total) + '</b></div></button>';
+    }).join('') + '</div>';
+  }
   if (S.unlock.bar) {
     var seg = S.pres.map(completar).filter(function(p){ return p.estado === 'enviado'; }).map(function(p){
       var d = diasDesde(p.envTs), k = d >= 10 ? 'd10' : d >= 5 ? 'd5' : d >= 2 ? 'd2' : '';
@@ -349,7 +398,7 @@ function avisosHoy(){
 /* Calcula todo. opt (para 3 opciones): {enduido, manos, fm (factor del látex), sinFijador} */
 function calc(p, opt){
   opt = opt || {};
-  var pr = S.precios, aj = S.aj, fm = opt.fm || 1, aju = 1 + num(p.ajuste) / 100;
+  var pr = p.precios || S.precios, aj = S.aj, fm = opt.fm || 1, aju = 1 + num(p.ajuste) / 100;
   var A = {parInt:0, parExt:0, techo:0, extra:0, end:0, fij:0, hum:0, lInt:0, lTec:0, lExt:0, nInt:0, n:0};
   var det = [];
   p.amb.forEach(function(a){
@@ -504,6 +553,7 @@ var VIEWS = {
       '<button data-go="extras"><span>🧰</span>Herramientas extra</button>' +
       (S.unlock.cli ? '<button data-go="cli"><span>📣</span>Conseguir clientes</button>' : '') +
       (S.unlock.mod ? '<button data-go="mod"><span>🧱</span>Otros trabajos</button>' : '') +
+      (S.unlock.aum ? '<button data-go="aum"><span>📈</span>Precios del mes</button>' : '') +
       '<button data-go="copia"><span>💾</span>Copia de seguridad</button>' +
       '<button data-go="ayuda"><span>📲</span>Ponerla en el celular</button>' +
       '<button data-go="como"><span>❓</span>Cómo se usa</button>' +
@@ -639,6 +689,11 @@ var VIEWS = {
         return '<tr><td>' + esc(x.txt) + '<small>' + plural(x.cant, x.u) + '</small></td><td class="n">' + plata(x.tot) + '</td></tr>';
       }).join('') + '<tr class="tt"><td>Total materiales</td><td class="n">' + plata(r.totMat) + '</td></tr></table></div>' +
       (S.unlock.adi && (p.adi.length || p.pagos.length) ? '<div class="card"><div class="fila"><span>Total con adicionales</span><b>' + plata(totalFinal(p)) + '</b></div><div class="fila big"><span>Saldo a cobrar</span><span>' + plata(totalFinal(p) - pagado(p)) + '</span></div></div>' : '') +
+      (S.unlock.aum && p.estado === 'enviado' && (p.precios || vencido(p)) ? '<div class="aviso">📈 ' +
+        (vencido(p) ? '<b>Este presupuesto venció el ' + vence(p) + '.</b> ' : '') +
+        (p.precios ? 'Tiene los precios de cuando se lo mandaste; los de hoy son otros. ' : '') +
+        'Pasalo a los precios de hoy antes de que el cliente te diga que sí.' +
+        '<button class="btn" style="margin-top:8px" data-act="aumPres">Pasar a los precios de hoy</button></div>' : '') +
       '<h2>Herramientas extra</h2>' +
       TOOLS_PRES.filter(function(k){ return k !== 'bar' && k !== 'adi' || S.unlock[k]; }).map(function(k){
         var T = TOOLS[k], on = S.unlock[k];
@@ -694,6 +749,30 @@ var VIEWS = {
       }).join('') +
       '<h2>Tengo un código</h2><div class="g2" style="grid-template-columns:1fr 110px"><input class="i" id="cod" placeholder="PYC-XXXX-0000" autocapitalize="characters"><button class="btn azul chico" data-act="codigo">Activar</button></div>';
     return {t:'Herramientas extra', back:V.id && pres() ? 'ver' : 'inicio', b:b};
+  },
+
+  aum: function(){
+    if (!S.unlock.aum) return VIEWS.extras();
+    var b, a = aumPend();
+    if (!PJ) {
+      cargarPJ();
+      b = '<p>Buscando los precios del mes… Si no tenés internet, se actualizan la próxima vez que abras la app con conexión.</p>';
+    } else if (!a) {
+      var ms = PJ.meses.filter(function(m){ return m.mes === S.aum.mes; })[0];
+      b = '<div class="ok">✅ Tus precios están al día' + (ms ? ' (' + esc(ms.nombre) + ')' : '') + '.</div>' +
+        '<p>Cada mes llegan los precios nuevos de materiales y cuánto tiene que subir la mano de obra. Cuando lleguen, te avisamos en el inicio.</p>';
+    } else {
+      b = '<p>Llegaron los precios de <b>' + esc(a.last.nombre) + '</b>. Se aplican sobre <b>tus</b> precios, en la misma proporción en que cambiaron.</p>' +
+        (a.last.nota ? '<div class="info">' + esc(a.last.nota) + '</div>' : '') +
+        (a.it.length ? '<h2>Materiales</h2><div class="card">' + a.it.map(function(x){
+          return '<div class="fila"><span>' + esc(P[x.id].n) + '<br><small>' + plata(x.antes) + ' → ' + plata(x.nuevo) + '</small></span><b>' + pctTxt(x.f) + '</b></div>';
+        }).join('') + '</div>' : '<p>Los materiales no cambiaron.</p>') +
+        (a.mo > 0 ? '<h2>Mano de obra</h2><div class="card"><div class="fila"><span>Para no perder contra los aumentos, tu mano de obra tiene que subir</span><b>' + pctTxt(1 + a.mo) + '</b></div></div>' : '') +
+        '<p style="font-size:12.5px;color:var(--suave)">Los presupuestos que ya mandaste o te aprobaron <b>no cambian</b>: se quedan con el precio que vio el cliente.</p>' +
+        '<button class="btn" data-act="aumAplicar" data-mo="1">Actualizar ' + (a.mo > 0 ? 'materiales y mano de obra' : 'mis precios') + '</button>' +
+        (a.mo > 0 && a.it.length ? '<button class="btn borde" style="margin-top:8px" data-act="aumAplicar" data-mo="0">Solo los materiales</button>' : '');
+    }
+    return {t:'Precios del mes', back:'inicio', b:b};
   },
 
   lista: function(){
@@ -925,9 +1004,21 @@ var ACT = {
   },
   del: function(){ var p = pres(); if (!confirm('¿Borrar el presupuesto de ' + (p.cliente.nombre || 'este cliente') + '? No se puede deshacer.')) return; S.pres = S.pres.filter(function(x){ return x.id !== p.id; }); guardar(); go('inicio', null); },
   tool: function(t){ var k = t.dataset.k; if (S.unlock[k]) go(k); else go('extras'); },
+  aumAplicar: function(t){
+    var a = aumPend(); if (!a) return;
+    congelar();
+    a.it.forEach(function(x){ S.precios[x.id] = x.nuevo; });
+    if (t.dataset.mo === '1' && a.mo > 0) for (var k in S.precios) if (P[k] && (P[k].g === 'mo' || P[k].g === 'mod')) S.precios[k] = r100(S.precios[k] * (1 + a.mo));
+    S.aum.mes = a.last.mes; guardar(); go('inicio'); toast('✅ Tus precios quedaron al día (' + a.last.nombre + ')');
+  },
+  aumPres: function(){
+    var p = pres(), antes = calc(p).total;
+    delete p.precios; p.ts = Date.now(); p.fecha = hoy();
+    guardar(); rerender(); toast('Nuevo total: ' + plata(calc(p).total) + ' (antes ' + plata(antes) + '). Mandáselo de nuevo.');
+  },
   codigo: function(){
     var c = document.getElementById('cod').value;
-    probarCodigo(c).then(function(k){ if (k) { toast('✅ Activada: ' + TOOLS[k].t); rerender(); } else toast('Ese código no es válido. Copialo tal cual del correo.'); });
+    probarCodigo(c).then(function(k){ if (k) { toast('✅ Activada: ' + TOOLS[k].t); if (k === 'aum') cargarPJ(); rerender(); } else toast('Ese código no es válido. Copialo tal cual del correo.'); });
   },
   pdf: function(t){ hacerPDF(t.dataset.k); },
   waTxt: function(t){
@@ -1108,6 +1199,7 @@ function condiciones(c, extra){
   ['Validez: ' + S.aj.validez + ' días desde la fecha del presupuesto.',
    'Garantía: ' + S.aj.garantia + '.',
    'Los trabajos que no figuran en este presupuesto (reparaciones, adicionales o cambios que pida el cliente) se presupuestan y se cobran aparte, antes de hacerlos.']
+    .concat(S.unlock.aum ? ['Pasado el plazo de validez, el precio se actualiza con los precios de materiales y mano de obra de ese mes.'] : [])
     .concat(extra || []).forEach(function(t){ parrafo(c, '- ' + t); });
 }
 function pdfPres(p){
@@ -1233,13 +1325,23 @@ var c0 = qs.get('c');
 if (c0) {
   probarCodigo(c0).then(function(k){
     history.replaceState(null, '', location.pathname);
-    if (k) { toast('✅ Activada: ' + TOOLS[k].t); render(); }
+    if (k) { toast('✅ Activada: ' + TOOLS[k].t); if (k === 'aum') cargarPJ(); render(); }
   });
 }
+if (S.unlock.aum) cargarPJ();
 if (DEMO) {
   S.unlock = {lista:true, sena:true, opc:true};
   /* &otos=1 muestra también las 4 herramientas de después de la compra (para las capturas de los OTOs) */
   if (qs.get('otos') === '1') { S.unlock.bar = S.unlock.cli = S.unlock.adi = S.unlock.mod = true; }
+  /* &aum=1 muestra «Precios del mes» con un mes de EJEMPLO (solo para la captura de la página del OTO) */
+  if (qs.get('aum') === '1') {
+    S.unlock.aum = true;
+    var mEj = {};
+    ['latInt20', 'latInt4', 'latTec20', 'latTec4', 'latExt20', 'latExt4', 'enduidoMat', 'fijadorMat'].forEach(function(id){ mEj[id] = PR0[id]; });
+    var mEj2 = {}; for (var id in mEj) mEj2[id] = Math.round(mEj[id] * (id.indexOf('lat') === 0 ? 1.08 : 1.05));
+    PJ = {meses:[{mes:'2026-11', nombre:'noviembre 2026', mat:mEj, mo:0}, {mes:'2026-12', nombre:'diciembre 2026 (ejemplo)', mat:mEj2, mo:2.5}]};
+    S.pres[0].ts -= 86400000 * 20; S.pres[0].fecha = new Date(S.pres[0].ts).toLocaleDateString('es-AR');
+  }
   if (qs.get('ver')) { V.v = qs.get('ver'); V.id = qs.get('p') === '2' ? S.pres[1].id : DEMO_ID; }
 }
 render();
