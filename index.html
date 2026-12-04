@@ -26,6 +26,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--azul);color:#fff;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top))}
 .top h1{font-size:17px;font-weight:700;line-height:1.2}
 .top .logo{font-size:22px}
+.top .logo-img{height:34px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 4px}
+.logo-prev{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.logo-prev img{max-height:70px;max-width:150px;object-fit:contain;background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:4px}
 .atras{background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:10px;font-size:24px;line-height:1;cursor:pointer}
 main{padding:16px 14px 120px}
 h2{font-size:16px;font-weight:700;margin:22px 0 10px}
@@ -179,7 +182,7 @@ var TOOLS = {
   lista:{e:'🧾', t:'Lista de Material para el Cliente', d:'La lista exacta de latas, enduido y lijas para que el cliente compre sin que sobre ni falte.'},
   sena:{e:'✍️', t:'Contrato y Seña', d:'Acuerdo de trabajo con la seña, el saldo y qué no está incluido, más el recibo de la seña.'},
   opc:{e:'🎯', t:'Presupuesto en 3 Opciones', d:'Básica, Recomendada y Premium en un solo PDF: el cliente elige entre tus opciones y no entre vos y el más barato.'},
-  bar:{e:'🥊', t:'Que No Te Gane el Baratero', d:'Qué contestar cuando te dicen «está caro» u «otro me cobra menos», con los números de ese presupuesto, y a quién escribirle hoy para que no quede en visto.'},
+  bar:{e:'🥊', t:'Que No Te Gane el Baratero', d:'Qué contestar cuando te dicen «está caro» u «otro me cobra menos», con los números de ese presupuesto, y a quién escribirle hoy para que no quede en visto. Y además: tu logo en cada presupuesto (se sube en «Mis datos»).'},
   cli:{e:'📣', t:'Que Te Busquen a Vos', d:'Publicaciones listas para Marketplace y grupos del barrio, volantes para imprimir, WhatsApp Business armado y mensajes para que tus clientes te recomienden.'},
   adi:{e:'💵', t:'Nunca Más Trabajo Gratis', d:'Adicionales con el OK del cliente por escrito antes de hacerlos, pagos y saldo al día, acta de entrega en PDF y mensajes para cobrar el saldo.'},
   mod:{e:'🧱', t:'No Digas Más «Eso No lo Hago»', d:'Durlock, membrana, techos de chapa, hidrolavado y pisos: con sus precios, sus materiales y cómo presupuestarlos, dentro del mismo presupuesto.'},
@@ -508,7 +511,7 @@ function render(){
   var o = f();
   vivoFn = o.vivo || null;
   app.innerHTML =
-    '<header class="top">' + (o.back ? '<button class="atras" data-go="' + o.back + '" aria-label="Volver">‹</button>' : '<span class="logo">🖌️</span>') +
+    '<header class="top">' + (o.back ? '<button class="atras" data-go="' + o.back + '" aria-label="Volver">‹</button>' : (tieneLogo() ? '<img class="logo-img" src="' + S.datos.logo + '" alt="">' : '<span class="logo">🖌️</span>')) +
     '<h1>' + o.t + '</h1></header><main>' + o.b + '</main>' +
     (o.f ? '<footer class="pie"><div class="pie-in">' + o.f + '</div></footer>' : '');
   if (vivoFn) vivoFn();
@@ -568,6 +571,11 @@ var VIEWS = {
       campo('Nombre de tu trabajo (opcional)', 'S.datos.empresa', S.datos.empresa, 'placeholder="Ej.: Pinturas Gómez"') +
       campo('Tu WhatsApp', 'S.datos.tel', S.datos.tel, 'inputmode="tel" autocomplete="tel" placeholder="Ej.: 11 2345-6789"') +
       campo('Zona donde trabajás', 'S.datos.zona', S.datos.zona, 'placeholder="Ej.: Zona oeste, GBA"') +
+      (S.unlock.bar ? '<h2>Tu logo</h2><p style="margin:0 0 6px;font-size:13px">Sale arriba de cada presupuesto: el cliente ve una empresa, no un changarín.</p>' +
+        (tieneLogo() ? '<div class="logo-prev"><img src="' + S.datos.logo + '" alt="Tu logo"><button type="button" class="btn borde chico" data-act="logoQuitar">Quitar</button></div>' : '') +
+        '<label class="btn azul" style="display:block;text-align:center;cursor:pointer">' + (tieneLogo() ? 'Cambiar el logo' : '📷 Subir mi logo') +
+        '<input type="file" id="logoIn" accept="image/*" style="display:none"></label>' +
+        '<p style="font-size:12.5px;color:var(--suave)">Sirve una foto o captura del logo. Si no tenés, salen tu nombre y tus datos como siempre.</p>' : '') +
       campo('Validez del presupuesto (días)', 'S.aj.validez', S.aj.validez, 'inputmode="numeric" data-num') +
       campo('Garantía que das', 'S.aj.garantia', S.aj.garantia, '');
     return {t:prim ? 'Tus datos' : 'Mis datos', back:prim ? '' : 'inicio', b:b,
@@ -1021,6 +1029,7 @@ var ACT = {
     probarCodigo(c).then(function(k){ if (k) { toast('✅ Activada: ' + TOOLS[k].t); if (k === 'aum') cargarPJ(); rerender(); } else toast('Ese código no es válido. Copialo tal cual del correo.'); });
   },
   pdf: function(t){ hacerPDF(t.dataset.k); },
+  logoQuitar: function(){ delete S.datos.logo; delete S.datos.logoR; guardar(); rerender(); toast('Logo quitado'); },
   waTxt: function(t){
     var m = MSGS[+t.dataset.i]; if (!m) return;
     window.open(waLink(m.tel, m.txt), '_blank');
@@ -1075,8 +1084,29 @@ app.addEventListener('input', function(e){
 app.addEventListener('change', function(e){
   var t = e.target;
   if (t.id === 'imp' && t.files && t.files[0]) { importar(t.files[0]); return; }
+  if (t.id === 'logoIn' && t.files && t.files[0]) { leerLogo(t.files[0]); return; }
   if (t.dataset.b && t.type === 'checkbox') { setB(t); guardar(); rerender(); }
 });
+
+/* ============ Logo (OTO 1) ============
+   Se achica a 600×300 como máximo, fondo blanco, JPEG: queda en unos 30-60 KB dentro del celular. */
+function tieneLogo(){ return !!(S.unlock.bar && S.datos.logo); }
+function leerLogo(f){
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 600 / img.width, 300 / img.height), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      S.datos.logo = cv.toDataURL('image/jpeg', 0.88); S.datos.logoR = w / h;
+      guardar(); rerender(); toast('✅ Logo listo: ya sale en tus presupuestos');
+    };
+    img.onerror = function(){ toast('No se pudo leer esa imagen. Probá con otra foto o captura.'); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
 
 function importar(f){
   var r = new FileReader();
@@ -1148,12 +1178,27 @@ function hacerPDF(k){
 }
 function pdfBase(titulo, p){
   var J = window.jspdf.jsPDF, doc = new J({unit:'mm', format:'a4'}), W = 210, M = 15;
-  doc.setFillColor(18, 58, 92); doc.rect(0, 0, W, 30, 'F');
-  doc.setFillColor(255, 201, 40); doc.rect(0, 30, W, 1.6, 'F');
-  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
-  doc.text(S.datos.empresa || S.datos.nombre || 'Pintura', M, 13);
+  var lg = tieneLogo(), lx = M;
+  if (lg) {
+    var lr = S.datos.logoR || 2, lh = 24, lw = lh * lr;
+    if (lw > 60) { lw = 60; lh = lw / lr; }
+    doc.addImage(S.datos.logo, 'JPEG', M, 3 + (24 - lh) / 2, lw, lh);
+    doc.setFillColor(18, 58, 92); doc.rect(0, 30, W, 1.6, 'F');
+    doc.setTextColor(18, 58, 92); lx = M + lw + 5;
+  } else {
+    doc.setFillColor(18, 58, 92); doc.rect(0, 0, W, 30, 'F');
+    doc.setFillColor(255, 201, 40); doc.rect(0, 30, W, 1.6, 'F');
+    doc.setTextColor(255, 255, 255);
+  }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(lg ? 13 : 16);
+  doc.text(doc.splitTextToSize(S.datos.empresa || S.datos.nombre || 'Pintura', W - M - 62 - lx)[0], lx, 13);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-  doc.text([S.datos.empresa ? S.datos.nombre : '', S.datos.tel, S.datos.zona].filter(Boolean).join('  ·  '), M, 21);
+  var dl = [S.datos.empresa ? S.datos.nombre : '', S.datos.tel, S.datos.zona].filter(Boolean);
+  if (lg) {
+    doc.setTextColor(70, 80, 92); doc.setFontSize(8.5);
+    doc.text(doc.splitTextToSize(dl.join('  ·  '), W - M - 62 - lx).slice(0, 2), lx, 19);
+  } else doc.text(dl.join('  ·  '), M, 21);
+  if (lg) doc.setTextColor(18, 58, 92);
   doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(titulo, W - M, 13, {align:'right'});
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text('N.º ' + pad(p.num) + '  ·  ' + p.fecha, W - M, 21, {align:'right'});
   doc.setTextColor(28, 37, 48);
