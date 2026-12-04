@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123a5c">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dipingi e Incassa">
+<title>Dipingi e Incassa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Versión ITALIANA de Pintá y Cobrá (hecha el 04/12/2026 a partir de la de Argentina, commit a50568c).
+  Diferencias: euros con decimales, secchi da 14 L e latte da 4 L, rese dell'idropittura, prefisso +39,
+  precios de arranque de Italia (ver precios.json y el comentario de BASE). Guarda en otra clave del celular.
+  ?demo=1 abre con un ejemplo cargado y no guarda nada (para el quiz y los anuncios).
+-->
+<style>
+:root{--azul:#123a5c;--azul2:#1d5a8c;--amarillo:#ffc928;--amarillo2:#e0a800;--verde:#1f9d55;--rojo:#d64545;--fondo:#f3f5f8;--tarjeta:#fff;--texto:#1c2530;--suave:#5b6776;--borde:#dde3ea}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--fondo);color:var(--texto);font-family:'Poppins',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;min-height:100vh}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--azul);color:#fff;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top))}
+.top h1{font-size:17px;font-weight:700;line-height:1.2}
+.top .logo{font-size:22px}
+.top .logo-img{height:34px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 4px}
+.logo-prev{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.logo-prev img{max-height:70px;max-width:150px;object-fit:contain;background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:4px}
+.atras{background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:10px;font-size:24px;line-height:1;cursor:pointer}
+main{padding:16px 14px 120px}
+h2{font-size:16px;font-weight:700;margin:22px 0 10px}
+h2:first-child{margin-top:4px}
+p{font-size:14.5px;line-height:1.5;margin-bottom:10px}
+small{color:var(--suave)}
+.hola{font-size:20px;font-weight:700;margin-bottom:12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font:700 16px 'Poppins',sans-serif;color:var(--azul);background:var(--amarillo);box-shadow:0 4px 0 var(--amarillo2);cursor:pointer;text-align:center;text-decoration:none;margin:6px 0 10px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--amarillo2)}
+.btn.azul{background:var(--azul);color:#fff;box-shadow:0 4px 0 #0a2540}
+.btn.verde{background:#25d366;color:#fff;box-shadow:0 4px 0 #128c4b}
+.btn.borde{background:#fff;color:var(--azul);border:2px solid var(--borde);box-shadow:none}
+.btn.chico{padding:10px 12px;font-size:14px;margin:0}
+.btn.rojo{background:#fff;color:var(--rojo);border:2px solid #f3cccc;box-shadow:none}
+.card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.stats div{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:17px}
+.stats small{font-size:12px}
+.pres{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.pres b{display:block;font-size:15px}
+.pres small{font-size:12px}
+.pres .der{text-align:right;flex:none}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:#eef1f5;color:var(--suave);margin-top:3px}
+.e-enviado{background:#e6f0fb;color:var(--azul2)}.e-aprobado{background:#e3f6ea;color:var(--verde)}.e-perdido{background:#fbe9e9;color:var(--rojo)}
+.vacio{color:var(--suave);background:#fff;border:1px dashed var(--borde);border-radius:14px;padding:16px;text-align:center}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 10px;font:600 13.5px 'Poppins',sans-serif;color:var(--texto);cursor:pointer;text-align:center}
+.menu button span{display:block;font-size:24px;margin-bottom:4px}
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--suave)}
+input.i,textarea.i,select.i{width:100%;padding:12px;border-radius:12px;border:2px solid var(--borde);font:500 16px 'Poppins',sans-serif;color:var(--texto);background:#fff;outline:none}
+input.i:focus,textarea.i:focus{border-color:var(--azul2)}
+textarea.i{min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.amb{background:#fff;border:1px solid var(--borde);border-left:5px solid var(--amarillo);border-radius:14px;padding:12px;margin-bottom:12px}
+.amb-top{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.amb-top input{flex:1;font-weight:700}
+.ib{flex:none;width:42px;height:42px;border-radius:10px;border:2px solid var(--borde);background:#fff;font-size:17px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid var(--borde);background:var(--fondo);border-radius:99px;padding:5px 11px;font:500 12.5px 'Poppins',sans-serif;color:var(--texto);cursor:pointer}
+.seg{display:flex;background:var(--fondo);border-radius:12px;padding:3px;margin-bottom:10px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font:600 12.5px 'Poppins',sans-serif;color:var(--suave);cursor:pointer;line-height:1.25}
+.seg button.on{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg-t{font-size:13px;font-weight:600;color:var(--suave);margin:2px 0 5px}
+.ck{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14.5px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--azul);flex:none}
+.vivo{background:#fff8dc;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin-top:6px}
+.dicta{background:#e6f0fb;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--borde);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.pie-in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.pie .tot{flex:none}
+.pie .tot small{display:block;font-size:11px}
+.pie .tot b{font-size:19px}
+.pie .btn{margin:0}
+.res-top{background:var(--azul);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.res-top small{color:#c8d6e5}
+.res-top .grande{font-size:32px;font-weight:800;line-height:1.1;margin:4px 0}
+.m2s{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.m2s span{background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px;font-size:12px}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t td{padding:7px 0;border-bottom:1px dashed var(--borde);vertical-align:top}
+table.t td.n{text-align:right;white-space:nowrap;padding-left:8px}
+table.t td small{display:block;font-size:11.5px}
+table.t tr.tt td{border-bottom:0;font-weight:700;padding-top:9px}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.tool .em{font-size:26px;flex:none}
+.tool b{display:block;font-size:14.5px}
+.tool small{font-size:12.5px;line-height:1.35;display:block}
+.tool .lk{margin-left:auto;font-size:18px;flex:none}
+.aviso{background:#fff3f3;border:1px solid #f3cccc;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.ok{background:#e9f8ef;border:1px solid #bfe8cf;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.info{background:#fff8dc;border:1px solid #f4e3a1;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--borde);font-size:14px}
+.fila.big{font-size:17px;font-weight:800;border-bottom:0}
+.pr-row{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--borde)}
+.pr-row span{font-size:13.5px;line-height:1.3}
+.pr-row small{display:block;font-size:11.5px}
+.pr-row input{padding:9px 10px;font-size:15px;text-align:right}
+.opc3{display:grid;gap:10px}
+.opc3 .card.rec{border:2px solid var(--amarillo)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--texto);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90%;text-align:center}
+.sep{height:1px;background:var(--borde);margin:16px 0}
+.msg{white-space:pre-wrap;font-size:13.5px;background:#f3f5f8;border-radius:12px;padding:10px 12px;margin:8px 0 10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+(function(){
+'use strict';
+
+var KEY = 'dipingieincassa:it:v1';
+var APP = 'Dipingi e Incassa';
+var qs = new URLSearchParams(location.search);
+var DEMO = qs.get('demo') === '1';
+var DEMO_ID = null;
+
+/* ============ Precios de arranque (Italia, dic/2026) ============
+   Mano de obra: money.it «Quanto costa pitturare casa al mq 2026» y Cronoshare (Roma, Firenze; porte, ringhiere);
+   materiales: Leroy Merlin Italia y ManoMano (idropittura 14 L, quarzo, stucco 20 kg, fissativo 4 L, antiruggine 0,75 L).
+   Estimados sin fuente: esterno, fissativo, muffa, crepe, mobili, ponteggio, latte da 4 L, carta, nastro, telo.
+   El pintor los cambia por los suyos la primera vez. [id, grupo, nombre, unidad, precio] */
+var BASE = [
+  ['pared','mo','Pittura pareti (2 mani)','m²',8],
+  ['techo','mo','Pittura soffitti (2 mani)','m²',9],
+  ['ext','mo','Facciata o muro esterno (2 mani)','m²',12],
+  ['manoExtra','mo','Mano in più (colore forte o cambio colore)','m²',2.5],
+  ['enduido','mo','Stuccatura e carteggiatura','m²',6],
+  ['fijador','mo','Fissativo','m²',1.5],
+  ['humedad','mo','Trattamento umidità o muffa','m²',5],
+  ['grieta','mo','Riparazione crepe','metro',6],
+  ['puerta','mo','Porta (2 lati + telaio)','porta',120],
+  ['reja','mo','Ringhiere o cancelli (antiruggine + 2 mani)','m²',18],
+  ['muebles','mo','Spostare e coprire i mobili','ambiente',30],
+  ['andamio','mo','Ponteggio o lavoro in quota','giorno',80],
+  ['latInt20','mat','Idropittura interni 14 L','secchio',35],
+  ['latInt4','mat','Idropittura interni 4 L','latta',15],
+  ['latTec20','mat','Idropittura per soffitti 14 L','secchio',30],
+  ['latTec4','mat','Idropittura per soffitti 4 L','latta',13],
+  ['latExt20','mat','Pittura al quarzo per esterni 14 L','secchio',60],
+  ['latExt4','mat','Pittura al quarzo per esterni 4 L','latta',25],
+  ['enduidoMat','mat','Stucco in pasta 20 kg','secchio',30],
+  ['fijadorMat','mat','Fissativo 4 L','latta',22],
+  ['esmalte','mat','Antiruggine o smalto 0,75 L','barattolo',25],
+  ['lija','mat','Carta abrasiva','foglio',1],
+  ['cinta','mat','Nastro di carta','rotolo',3],
+  ['nylon','mat','Telo copritutto','pezzo',4]
+];
+var P = {}, PR0 = {};
+BASE.forEach(function(b){ P[b[0]] = {g:b[1], n:b[2], u:b[3]}; PR0[b[0]] = b[4]; });
+
+/* Envases de Italia: secchio grande de 14 L y latta chica de 4 L */
+var L_GR = 14, L_CH = 4;
+
+var AJ0 = {
+  alto:2.7, descontar:false, puertaM2:1.8, ventanaM2:1.5,
+  rindeLatex:8, rindeExt:5, rindeEnduido:15, rindeFijador:100, rindeEsmalte:6, desperdicio:10,
+  validez:15, garantia:'2 anni sulla manodopera', jornal:150
+};
+
+/* Códigos de los bumps (se guarda solo el SHA-256 de "pyc:" + código sin guiones); los mismos de Argentina */
+var CODIGOS = {
+  lista:'ddcd5da9e210a0d8b224b3a25ae30ec9f1f873d4603b86756b5e5b77412c2aee',
+  sena:'f85ad735add6d63383890c5165f51c19c78efdba63f060f5cf1c9d12de44b478',
+  opc:'6068d4e596b08d138dd4a79f7888f34c94513230dab28d9e9ffd27c952e6d3a8',
+  bar:'d9a9d6daa2785fec32844be7ea2f59e7a79515879c06b972c83dd20b5e6bbaa0',
+  cli:'2e3deb188168747d9d139b72cc6251bc3e4c14ef0308c666e9e499e7974fa968',
+  adi:'4859f6d3a5f89bb0a9fbd8a150ec9db56e74c445855d605377cef22c27adc934',
+  mod:'4c00409396b7bda518e0ab7144e1dccf26796a16301bb90eab776ac4fdfb7cd2',
+  aum:'8a9cbe05ef5f2515196ad79d1203bd757ff463dd615328aaae3c82dc4fa3feec'
+};
+var TOOLS = {
+  lista:{e:'🧾', t:'Lista Materiali per il Cliente', d:'La lista esatta di secchi, stucco e carta abrasiva: il cliente compra senza che avanzi o manchi niente.'},
+  sena:{e:'✍️', t:'Contratto e Acconto', d:'Accordo di lavoro con acconto, saldo e cosa non è incluso, più la ricevuta dell\'acconto.'},
+  opc:{e:'🎯', t:'Preventivo in 3 Opzioni', d:'Base, Consigliata e Premium in un solo PDF: il cliente sceglie tra le tue opzioni, non tra te e il più economico.'},
+  bar:{e:'🥊', t:'Non Farti Battere da Chi Costa Meno', d:'Cosa rispondere quando ti dicono «è caro» o «un altro mi chiede meno», con i numeri di quel preventivo, e a chi scrivere oggi perché non resti visualizzato. In più: il tuo logo su ogni preventivo (si carica in «I miei dati»).'},
+  cli:{e:'📣', t:'Fatti Cercare dai Clienti', d:'Annunci pronti per Marketplace, Subito e i gruppi del quartiere, volantini da stampare, WhatsApp Business configurato e messaggi perché i tuoi clienti ti consiglino.'},
+  adi:{e:'💵', t:'Mai Più Lavori Gratis', d:'Extra con l\'OK scritto del cliente prima di farli, pagamenti e saldo sempre aggiornati, verbale di consegna in PDF e messaggi per incassare il saldo.'},
+  mod:{e:'🧱', t:'Basta Dire «Questo Non lo Faccio»', d:'Cartongesso, guaina, tetti in lamiera, idropulitura e pavimenti: con prezzi, materiali e come preventivarli, nello stesso preventivo.'},
+  aum:{e:'📈', t:'Non Farti Mangiare dagli Aumenti', d:'Ogni mese i prezzi di materiali e manodopera si aggiornano con un tocco, i preventivi già inviati non cambiano e l\'app ti avvisa quale è scaduto prima che il cliente ti dica di sì.'}
+};
+var TOOLS_PRES = ['lista', 'sena', 'opc', 'bar', 'adi'];
+var TOOLS_TODAS = ['lista', 'sena', 'opc', 'bar', 'cli', 'adi', 'mod', 'aum'];
+
+/* ============ Precios del mes (Non Farti Mangiare dagli Aumenti) ============
+   precios.json (de esta carpeta /it/) trae un mes por entrada: {mes:'AAAA-MM', nombre, mat:{id:precio}, mo:% del mes, nota}. */
+var MES_BASE = '2026-12';
+var PJ = null;
+
+/* ============ Otros trabajos (OTO 4) ============
+   ESTIMADOS SIN FUENTE (Italia, dic/2026): el pintor los cambia por los suyos.
+   [id, nombre, unidad, mano de obra, material por unidad, nota de cómo se presupuesta] */
+var MOD = [
+  ['durTab', 'Parete in cartongesso (lastra singola per lato, pronta da pitturare)', 'm²', 25, 15, 'Misura lunghezza × altezza della parete. Il materiale include lastre, profili, viti, nastro e stucco. Le aperture (porte) vanno rinforzate: aggiungi 1 m² per ognuna.'],
+  ['durCie', 'Controsoffitto in cartongesso', 'm²', 28, 12, 'Misura lunghezza × larghezza dell\'ambiente. Se c\'è da togliere un controsoffitto vecchio o passare le luci, va come extra.'],
+  ['memb', 'Guaina liquida su tetto o terrazzo (3 mani)', 'm²', 15, 12, 'Un secchio da 20 kg copre circa 12 m² in 3 mani. Prima: pulire, togliere le parti che si staccano e sigillare le crepe (se sono tante, falle pagare a parte). Non si applica con pioggia o rugiada.'],
+  ['chapa', 'Tetto in lamiera (antiruggine + 2 mani di smalto)', 'm²', 10, 5, 'Misura la lunghezza della lamiera × la larghezza del tetto (la lamiera ondulata ha il 10 % di superficie in più: è già nel prezzo). Altezza e imbracatura: aggiungi giorni di ponteggio.'],
+  ['hidro', 'Idropulitura della facciata', 'm²', 4, 0, 'Si fa pagare a parte dalla pittura, anche se poi la pitturi tu. Facciata alta: aggiungi ponteggio o piattaforma.'],
+  ['piso', 'Levigatura e verniciatura del parquet', 'm²', 22, 8, 'Se c\'è da cambiare più del 20 % delle doghe, non conviene levigare: dillo al cliente prima. Spostare i mobili va a parte.'],
+  ['pisoCem', 'Pittura per pavimento in cemento (garage o cortile)', 'm²', 10, 6, 'Pittura per pavimenti ad alto calpestio, 2 mani. Se il pavimento è unto o umido, prima si tratta.']
+];
+MOD.forEach(function(m){
+  P['m_' + m[0]] = {g:'mod', n:m[1], u:m[2]}; PR0['m_' + m[0]] = m[3];
+  P['mm_' + m[0]] = {g:'modmat', n:'Materiale: ' + m[1], u:m[2]}; PR0['mm_' + m[0]] = m[4];
+});
+var ESTADOS = {borrador:'Bozza', enviado:'Inviato', aprobado:'Accettato', perdido:'Perso'};
+var NOMBRES_AMB = ['Soggiorno','Sala da pranzo','Camera','Cucina','Bagno','Corridoio','Facciata','Balcone'];
+var AMB_EXT = ['Facciata','Balcone'];
+
+/* ============ Estado ============ */
+function estadoNuevo(){
+  var pr = {}; for (var k in PR0) pr[k] = PR0[k];
+  return {v:1, listo:false, datos:{nombre:'', empresa:'', tel:'', zona:''}, precios:pr, aj:JSON.parse(JSON.stringify(AJ0)), pres:[], num:0, unlock:{}, aum:{mes:MES_BASE}};
+}
+function cargar(){
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.v) {
+      for (var k in PR0) if (!(k in s.precios)) s.precios[k] = PR0[k];
+      for (var j in AJ0) if (!(j in s.aj)) s.aj[j] = AJ0[j];
+      s.unlock = s.unlock || {}; s.pres = s.pres || []; s.datos = s.datos || {}; s.aum = s.aum || {mes:MES_BASE};
+      return s;
+    }
+  } catch (e) {}
+  return estadoNuevo();
+}
+var S = DEMO ? demoEstado() : cargar();
+function guardar(){
+  if (DEMO) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Non è stato possibile salvare su questo telefono'); }
+}
+
+/* ============ Ayudas ============ */
+var LOC = 'it-IT';
+function num(v){
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  v = String(v == null ? '' : v).replace(/[\s$€]/g, '');
+  if (v.indexOf(',') > -1) v = v.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  var n = parseFloat(v); return isFinite(n) ? n : 0;
+}
+/* Formato italiano a mano: punto de miles siempre (it-IT no separa 1118) y coma decimal */
+function fmt(n, d){
+  var neg = n < 0, s = Math.abs(n).toFixed(d), p = s.split('.');
+  return (neg ? '-' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '');
+}
+/* Euros: con centavos si el número es chico y no es entero (8,50 € por m²); los totales, sin centavos */
+function plata(n){
+  var cent = Math.abs(n) < 1000 && Math.round(n * 100) % 100 !== 0;
+  return '€ ' + fmt(cent ? n : Math.round(n), cent ? 2 : 0);
+}
+function dec(n){ return fmt(Math.round(n * 10) / 10, 1); }
+function m2(n){ return dec(n) + ' m²'; }
+function miles(n){ var r = Math.round(n * 100) / 100; return fmt(r, r % 1 ? 2 : 0); }
+/* En euros se redondea al euro (en Argentina era a los 100 pesos) */
+function r100(n){ return Math.round(n); }
+/* Precios unitarios: a los centavos */
+function rp(n){ return Math.round(n * 100) / 100; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return ('000' + n).slice(-4); }
+function hoy(){ return new Date().toLocaleDateString(LOC); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function plural(n, u){
+  if (n === 1) return '1 ' + u;
+  var pl = {secchio:'secchi', latta:'latte', barattolo:'barattoli', rotolo:'rotoli', pezzo:'pezzi', foglio:'fogli', metro:'metri', giorno:'giorni', ambiente:'ambienti', porta:'porte'};
+  return miles(n) + ' ' + (pl[u] || u);
+}
+function cantTxt(c, u){ return u === 'm²' ? m2(c) : (u === 'metro' ? dec(c) + ' m' : plural(Math.round(c), u)); }
+function toast(t){
+  var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 2800);
+}
+
+/* ============ Presupuesto ============ */
+function nuevoAmb(nombre){
+  return {id:uid(), nombre:nombre || 'Ambiente', modo:'med', largo:'', ancho:'', alto:String(S.aj.alto).replace('.', ','),
+    m2p:'', m2t:'', puertas:'1', ventanas:'1', paredes:true, techo:true, ext:false, manos:2, enduido:'no', fijador:false, humedad:''};
+}
+function nuevoPres(){
+  S.num = (S.num || 0) + 1;
+  return {id:uid(), num:S.num, ts:Date.now(), fecha:hoy(), cliente:{nombre:'', tel:'', dir:''}, amb:[nuevoAmb('Soggiorno')],
+    ex:{grieta:'', puerta:'', reja:'', muebles:'', andamio:'', otros:[]}, conMat:true, ajuste:'', notas:'', estado:'borrador',
+    queda:{dias:'', ayDias:'', ayJornal:'', viajes:'', viaje:'', herr:'', otros:''},
+    sena:{pct:'30', inicio:'', plazo:'', forma:'Contanti o bonifico'},
+    mod:{}, adi:[], pagos:[], envTs:0, seg:{}};
+}
+/* Completa lo que les falta a los presupuestos viejos */
+function completar(p){
+  p.mod = p.mod || {}; p.adi = p.adi || []; p.pagos = p.pagos || []; p.seg = p.seg || {};
+  if (!p.envTs && p.estado !== 'borrador') p.envTs = Date.now();
+  return p;
+}
+/* Total con los adicionales aprobados (OTO 3) */
+function totalFinal(p){
+  return calc(p).total + (p.adi || []).reduce(function(s, a){ return s + (a.estado === 'ok' ? num(a.monto) : 0); }, 0);
+}
+function pagado(p){ return (p.pagos || []).reduce(function(s, x){ return s + num(x.monto); }, 0); }
+function diasDesde(ts){ return ts ? Math.floor((Date.now() - ts) / 86400000) : 0; }
+function nomCli(p){ var n = (p.cliente.nombre || '').trim().split(' ')[0]; return n ? ' ' + n : ''; }
+function vence(p){ return new Date(p.ts + num(S.aj.validez) * 86400000).toLocaleDateString(LOC); }
+/* Lo que incluye el presupuesto, en palabras del cliente (OTO 1) */
+function incluye(p){
+  var r = calc(p), A = r.A, t = [], manos = 2, end = false, fij = false, hum = 0;
+  r.det.forEach(function(x){ if (x.par + x.tec > 0) { manos = Math.max(manos, x.manos); if (x.end !== 'no') end = true; if (x.fij) fij = true; hum += x.hum; } });
+  var m = A.parInt + A.techo + A.parExt;
+  if (m > 0) t.push(m2(m) + ' di pareti e soffitti misurati (non i m² del pavimento)');
+  t.push(manos + ' mani di pittura');
+  if (end) t.push('stuccatura e carteggiatura dove serve');
+  if (fij) t.push('fissativo prima di pitturare');
+  if (hum) t.push('trattamento dell\'umidità su ' + m2(hum));
+  if (num(p.ex.muebles)) t.push('spostare e coprire i mobili');
+  if (num(p.ex.grieta)) t.push('riparazione delle crepe');
+  t.push(p.conMat ? 'tutti i materiali (pittura di qualità, stucco, carta abrasiva, nastro e teli)' : 'materiali a carico tuo, con la lista esatta perché non avanzi né manchi niente');
+  t.push('pulizia finale');
+  t.push('garanzia di ' + S.aj.garantia + ', per iscritto');
+  return t;
+}
+function textoDescuento(p, n){
+  var r = calc(p), op = [];
+  if (p.conMat && r.totMat > 0) op.push('Se compri tu i materiali (ti passo la lista esatta), resta ' + plata(r.totMO) + ' di manodopera.');
+  op.push('Se mi dai metà alla conferma e mi lasci scegliere la data di inizio, ti faccio il 5 % in meno: ' + plata(r100(r.total * 0.95)) + '.');
+  var conM = p.amb.map(function(a){ return {n:a.nombre, t:calc(Object.assign({}, p, {amb:[a], ex:{otros:[]}, mod:{}})).total}; })
+    .filter(function(x){ return x.t > 0; });
+  if (conM.length > 1) {
+    conM.sort(function(a, b){ return b.t - a.t; });
+    op.push('Se adesso facciamo solo ' + conM[0].n.toLowerCase() + ' e il resto più avanti, adesso sarebbero ' + plata(conM[0].t) + '.');
+  }
+  return 'Ciao' + n + '! Abbassare il prezzo senza cambiare niente non posso, perché è quello che mi permette di fare bene il lavoro. Però posso migliorarti il numero se mi dai una mano tu:\n\n' +
+    op.map(function(x, i){ return (i + 1) + ') ' + x; }).join('\n') + '\n\nTi va bene una di queste?';
+}
+/* Mensajes con botón de WhatsApp y de copiar */
+var MSGS = [];
+function btnMsg(label, txt, tel, segK){
+  MSGS.push({txt:txt, tel:tel || '', seg:segK || ''}); var i = MSGS.length - 1;
+  return '<button class="btn verde chico" data-act="waTxt" data-i="' + i + '">💬 ' + label + '</button>';
+}
+function msg(titulo, txt, tel, segK){
+  MSGS.push({txt:txt, tel:tel || '', seg:segK || ''}); var i = MSGS.length - 1;
+  return '<div class="card"><b>' + titulo + '</b><p class="msg">' + esc(txt) + '</p>' +
+    '<div class="acc"><button class="btn verde chico" data-act="waTxt" data-i="' + i + '">💬 WhatsApp</button><button class="btn borde chico" data-act="copiar" data-i="' + i + '">📋 Copia</button></div></div>';
+}
+/* Precios del mes: qué falta actualizar */
+function aumPend(){
+  if (!PJ || !PJ.meses || !PJ.meses.length) return null;
+  var ms = PJ.meses.slice().sort(function(a, b){ return a.mes < b.mes ? -1 : 1; });
+  var last = ms[ms.length - 1], desde = (S.aum && S.aum.mes) || MES_BASE;
+  if (last.mes <= desde) return null;
+  var ref = ms.filter(function(m){ return m.mes === desde; })[0] || ms[0], mo = 1;
+  ms.forEach(function(m){ if (m.mes > desde) mo *= 1 + num(m.mo) / 100; });
+  var it = [];
+  for (var id in last.mat) {
+    if (!P[id] || !(num(ref.mat[id]) > 0) || !(num(S.precios[id]) > 0)) continue;
+    var f = num(last.mat[id]) / num(ref.mat[id]);
+    if (Math.abs(f - 1) > 0.004) it.push({id:id, f:f, antes:S.precios[id], nuevo:rp(S.precios[id] * f)});
+  }
+  return {last:last, mo:mo - 1, it:it};
+}
+/* Los presupuestos ya mandados se quedan con los precios que vio el cliente */
+function congelar(){
+  S.pres.forEach(function(p){ if (p.estado !== 'borrador' && !p.precios) p.precios = JSON.parse(JSON.stringify(S.precios)); });
+}
+function vencido(p){ return Date.now() > p.ts + num(S.aj.validez) * 86400000; }
+function cargarPJ(){
+  if (DEMO || !window.fetch) return;
+  fetch('precios.json?v=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d) { PJ = d; if (V.v === 'inicio' || V.v === 'aum') rerender(); } }).catch(function(){});
+}
+function pctTxt(f){ var n = Math.round((f - 1) * 1000) / 10; return (n > 0 ? '+' : '') + n.toLocaleString(LOC) + ' %'; }
+
+function avisosHoy(){
+  var h = '';
+  if (S.unlock.aum) {
+    var a = aumPend();
+    if (a) h += '<div class="aviso"><b>📈 Sono arrivati i prezzi di ' + esc(a.last.nombre) + '</b><br>' +
+      (a.it.length ? 'Sono cambiati ' + a.it.length + ' materiali' : 'I materiali non sono cambiati') +
+      (a.mo > 0 ? ' e la manodopera deve salire del ' + pctTxt(1 + a.mo) : '') +
+      '. Se non li aggiorni, i tuoi prossimi preventivi escono troppo bassi.' +
+      '<button class="btn" style="margin-top:8px" data-go="aum">Vedi e aggiorna</button></div>';
+    var ven = S.pres.map(completar).filter(function(p){ return p.estado === 'enviado' && vencido(p); });
+    if (ven.length) h += '<div class="info"><b>⏰ Preventivi scaduti</b><br>Se adesso ti dicono di sì, incassi con prezzi vecchi. Aggiornali prima.' + ven.map(function(p){
+      return '<button class="pres" style="margin-top:8px" data-go="ver" data-id="' + p.id + '"><div><b>' + esc(p.cliente.nombre || 'Senza nome') + '</b><small>Scaduto il ' + vence(p) + '</small></div><div class="der"><b>' + plata(calc(p).total) + '</b></div></button>';
+    }).join('') + '</div>';
+  }
+  if (S.unlock.bar) {
+    var seg = S.pres.map(completar).filter(function(p){ return p.estado === 'enviado'; }).map(function(p){
+      var d = diasDesde(p.envTs), k = d >= 10 ? 'd10' : d >= 5 ? 'd5' : d >= 2 ? 'd2' : '';
+      return k && !p.seg[k] ? {p:p, d:d, k:k} : null;
+    }).filter(Boolean);
+    if (seg.length) h += '<div class="info"><b>📲 Da scrivere oggi</b>' + seg.map(function(x){
+      return '<button class="pres" style="margin-top:8px" data-go="bar" data-id="' + x.p.id + '"><div><b>' + esc(x.p.cliente.nombre || 'Senza nome') + '</b><small>Gli hai mandato il preventivo ' + x.d + ' giorni fa</small></div><div class="der"><b>Scrivigli ›</b></div></button>';
+    }).join('') + '</div>';
+  }
+  if (S.unlock.adi) {
+    var cob = S.pres.map(completar).filter(function(p){ return p.estado === 'aprobado' && p.pagos.length && totalFinal(p) - pagado(p) > 0; });
+    if (cob.length) h += '<div class="info"><b>💵 Saldi da incassare</b>' + cob.map(function(p){
+      return '<button class="pres" style="margin-top:8px" data-go="adi" data-id="' + p.id + '"><div><b>' + esc(p.cliente.nombre || 'Senza nome') + '</b><small>N. ' + pad(p.num) + '</small></div><div class="der"><b>' + plata(totalFinal(p) - pagado(p)) + '</b></div></button>';
+    }).join('') + '</div>';
+  }
+  return h;
+}
+
+/* Calcula todo. opt (para 3 opciones): {enduido, manos, fm (factor de la pintura), sinFijador} */
+function calc(p, opt){
+  opt = opt || {};
+  var pr = p.precios || S.precios, aj = S.aj, fm = opt.fm || 1, aju = 1 + num(p.ajuste) / 100;
+  var A = {parInt:0, parExt:0, techo:0, extra:0, end:0, fij:0, hum:0, lInt:0, lTec:0, lExt:0, nInt:0, n:0};
+  var det = [];
+  p.amb.forEach(function(a){
+    var par = 0, tec = 0;
+    if (a.modo === 'm2') { par = num(a.m2p); tec = num(a.m2t); }
+    else {
+      var L = num(a.largo), W = num(a.ancho), H = num(a.alto) || aj.alto;
+      par = 2 * (L + W) * H;
+      if (aj.descontar) par -= num(a.puertas) * aj.puertaM2 + num(a.ventanas) * aj.ventanaM2;
+      tec = L * W;
+    }
+    par = Math.max(0, par); if (!a.paredes) par = 0; if (!a.techo || a.ext) tec = 0;
+    var manos = opt.manos || a.manos || 2;
+    var end = opt.enduido || a.enduido;
+    var fij = opt.sinFijador ? false : a.fijador;
+    if (par + tec <= 0) { det.push({nombre:a.nombre, par:0, tec:0, manos:manos, end:end, fij:fij, hum:0, ext:a.ext}); return; }
+    A.n++;
+    if (a.ext) { A.parExt += par; A.lExt += par * manos / aj.rindeExt; }
+    else { A.parInt += par; A.lInt += par * manos / aj.rindeLatex; A.nInt++; }
+    A.techo += tec; A.lTec += tec * manos / aj.rindeLatex;
+    if (manos > 2) A.extra += (par + tec) * (manos - 2);
+    A.end += end === 'total' ? par : end === 'parcial' ? par * 0.3 : 0;
+    if (fij) A.fij += par + tec;
+    var hum = Math.min(num(a.humedad), par + tec); A.hum += hum;
+    det.push({nombre:a.nombre, par:par, tec:tec, manos:manos, end:end, fij:fij, hum:hum, ext:a.ext});
+  });
+
+  var mo = [], mat = [];
+  function lmo(id, cant, txt){ if (cant > 0.0001) { var pu = pr[id] * aju; mo.push({txt:txt || P[id].n, cant:cant, u:P[id].u, pu:pu, tot:r100(cant * pu)}); } }
+  lmo('pared', A.parInt, 'Pittura pareti (2 mani)');
+  lmo('techo', A.techo, 'Pittura soffitti (2 mani)');
+  lmo('ext', A.parExt, 'Facciata o pareti esterne (2 mani)');
+  lmo('manoExtra', A.extra, 'Mano in più');
+  lmo('enduido', A.end);
+  lmo('fijador', A.fij);
+  lmo('humedad', A.hum);
+  lmo('grieta', num(p.ex.grieta));
+  lmo('puerta', num(p.ex.puerta));
+  lmo('reja', num(p.ex.reja));
+  lmo('muebles', num(p.ex.muebles));
+  lmo('andamio', num(p.ex.andamio));
+  (p.ex.otros || []).forEach(function(o){ var m = num(o.monto); if (m > 0) mo.push({txt:o.txt || 'Altro lavoro', cant:1, u:'', pu:m, tot:m}); });
+  var matMod = [];
+  MOD.forEach(function(m){
+    var c = num((p.mod || {})[m[0]]); if (c <= 0) return;
+    lmo('m_' + m[0], c, m[1]);
+    var pu = pr['mm_' + m[0]]; if (pu > 0) matMod.push({txt:'Materiale: ' + m[1], cant:c, u:m[2], pu:pu, tot:r100(c * pu)});
+  });
+
+  function lm(id, n, f){ if (n > 0) { var pu = pr[id] * (f || 1); mat.push({txt:P[id].n, cant:n, u:P[id].u, pu:pu, tot:r100(n * pu)}); } }
+  var d = 1 + aj.desperdicio / 100;
+  /* Secchi da 14 L y latte da 4 L: si lo que sobra pasa de 3 latte (12 L), conviene otro secchio */
+  function latas(litros, idGr, idCh){
+    litros *= d; if (litros < 0.05) return;
+    var nG = Math.floor(litros / L_GR), r = litros - nG * L_GR, nC = 0;
+    if (r > 3 * L_CH) nG++; else if (r > 0.05) nC = Math.ceil(r / L_CH);
+    lm(idGr, nG, fm); lm(idCh, nC, fm);
+  }
+  latas(A.lInt, 'latInt20', 'latInt4');
+  latas(A.lTec, 'latTec20', 'latTec4');
+  latas(A.lExt, 'latExt20', 'latExt4');
+  if (A.end > 0) lm('enduidoMat', Math.ceil(A.end * d / aj.rindeEnduido));
+  if (A.fij > 0) lm('fijadorMat', Math.ceil(A.fij * d / aj.rindeFijador));
+  var esm = num(p.ex.reja) / aj.rindeEsmalte + num(p.ex.puerta) * 0.5;
+  if (esm > 0) lm('esmalte', Math.ceil(esm));
+  var pint = A.parInt + A.parExt + A.techo;
+  if (pint > 0) {
+    lm('lija', Math.ceil(A.end / 5 + pint / 30));
+    lm('cinta', Math.max(1, A.n));
+    if (A.nInt) lm('nylon', A.nInt);
+  }
+  mat = mat.concat(matMod);
+  var totMO = mo.reduce(function(s, x){ return s + x.tot; }, 0);
+  var totMat = mat.reduce(function(s, x){ return s + x.tot; }, 0);
+  return {A:A, det:det, mo:mo, mat:mat, totMO:totMO, totMat:totMat, total:totMO + (p.conMat ? totMat : 0)};
+}
+
+var OPC = [
+  {k:'basica', t:'Base', d:'Pittura in 2 mani sulla parete così com\'è, con idropittura di linea economica.', o:{enduido:'no', manos:2, fm:0.75, sinFijador:true}},
+  {k:'rec', t:'Consigliata', d:'Quello che serve alla tua parete, esattamente come l\'abbiamo misurata: preparazione e pittura.', o:{}},
+  {k:'prem', t:'Premium', d:'Rasatura completa, 3 mani e pittura di prima qualità: finitura liscia e più duratura.', o:{enduido:'total', manos:3, fm:1.4}}
+];
+
+function detTxt(x){
+  var t = [];
+  if (x.par) t.push((x.ext ? 'esterno ' : 'pareti ') + m2(x.par));
+  if (x.tec) t.push('soffitto ' + m2(x.tec));
+  if (!t.length) return 'senza misure';
+  t.push(x.manos + ' mani');
+  if (x.end === 'parcial') t.push('stuccatura dei difetti');
+  if (x.end === 'total') t.push('rasatura completa');
+  if (x.fij) t.push('fissativo');
+  if (x.hum) t.push('umidità ' + m2(x.hum));
+  return t.join(' · ');
+}
+
+/* ============ Vistas ============ */
+var app = document.getElementById('app');
+var V = {v:'inicio', id:null};
+var vivoFn = null;
+function pres(){ for (var i = 0; i < S.pres.length; i++) if (S.pres[i].id === V.id) return completar(S.pres[i]); return null; }
+function go(v, id){ V.v = v; if (id !== undefined) V.id = id; render(); window.scrollTo(0, 0); }
+function rerender(){ var y = window.scrollY; render(); window.scrollTo(0, y); }
+
+function render(){
+  var f = VIEWS[V.v] || VIEWS.inicio;
+  MSGS = [];
+  var o = f();
+  vivoFn = o.vivo || null;
+  app.innerHTML =
+    '<header class="top">' + (o.back ? '<button class="atras" data-go="' + o.back + '" aria-label="Indietro">‹</button>' : (tieneLogo() ? '<img class="logo-img" src="' + S.datos.logo + '" alt="">' : '<span class="logo">🖌️</span>')) +
+    '<h1>' + o.t + '</h1></header><main>' + o.b + '</main>' +
+    (o.f ? '<footer class="pie"><div class="pie-in">' + o.f + '</div></footer>' : '');
+  if (vivoFn) vivoFn();
+}
+
+function campo(label, b, val, extra){
+  return '<label class="f"><span>' + label + '</span><input class="i" data-b="' + b + '" value="' + esc(val) + '" ' + (extra || '') + '></label>';
+}
+function check(label, b, val){
+  return '<label class="ck"><input type="checkbox" data-b="' + b + '"' + (val ? ' checked' : '') + '><span>' + label + '</span></label>';
+}
+function seg(b, actual, ops, entero){
+  return '<div class="seg">' + ops.map(function(o){
+    return '<button type="button" class="' + (String(actual) === String(o[0]) ? 'on' : '') + '" data-act="seg" data-b="' + b + '" data-v="' + o[0] + '"' + (entero ? ' data-int' : '') + '>' + o[1] + '</button>';
+  }).join('') + '</div>';
+}
+var DEC = 'inputmode="decimal" autocomplete="off"';
+
+var VIEWS = {
+  inicio: function(){
+    if (!S.listo) return VIEWS.datos();
+    var lista = S.pres.slice().sort(function(a, b){ return b.ts - a.ts; });
+    var d = new Date(), mesT = 0, apN = 0, apT = 0;
+    S.pres.forEach(function(p){
+      var f = new Date(p.ts);
+      if (f.getMonth() === d.getMonth() && f.getFullYear() === d.getFullYear()) {
+        var t = calc(p).total; mesT += t; if (p.estado === 'aprobado') { apN++; apT += t; }
+      }
+    });
+    var b = '<div class="hola">Ciao' + (S.datos.nombre ? ', ' + esc(S.datos.nombre.split(' ')[0]) : '') + ' 👋</div>' +
+      '<button class="btn" data-act="nuevo">+ Nuovo preventivo</button>' +
+      avisosHoy() +
+      (S.pres.length ? '<div class="stats"><div><small>Preventivato questo mese</small><b>' + plata(mesT) + '</b></div><div><small>Accettati questo mese</small><b>' + apN + ' · ' + plata(apT) + '</b></div></div>' : '') +
+      '<h2>I tuoi preventivi</h2>' +
+      (lista.length ? lista.map(function(p){
+        return '<button class="pres" data-go="ver" data-id="' + p.id + '"><div><b>' + esc(p.cliente.nombre || 'Senza nome') + '</b><small>N. ' + pad(p.num) + ' · ' + esc(p.fecha) + '</small></div>' +
+          '<div class="der"><b>' + plata(calc(p).total) + '</b><span class="chip e-' + p.estado + '">' + ESTADOS[p.estado] + '</span></div></button>';
+      }).join('') : '<p class="vacio">Non ne hai ancora fatto nessuno.<br>Tocca <b>«Nuovo preventivo»</b> e in 2 minuti è pronto.</p>') +
+      '<h2>Altro</h2><div class="menu">' +
+      '<button data-go="precios"><span>💶</span>I miei prezzi</button>' +
+      '<button data-go="datos"><span>👤</span>I miei dati</button>' +
+      '<button data-go="extras"><span>🧰</span>Strumenti extra</button>' +
+      (S.unlock.cli ? '<button data-go="cli"><span>📣</span>Trovare clienti</button>' : '') +
+      (S.unlock.mod ? '<button data-go="mod"><span>🧱</span>Altri lavori</button>' : '') +
+      (S.unlock.aum ? '<button data-go="aum"><span>📈</span>Prezzi del mese</button>' : '') +
+      '<button data-go="copia"><span>💾</span>Copia di sicurezza</button>' +
+      '<button data-go="ayuda"><span>📲</span>Mettila sul telefono</button>' +
+      '<button data-go="como"><span>❓</span>Come si usa</button>' +
+      '</div>';
+    return {t:APP, b:b};
+  },
+
+  datos: function(){
+    var prim = !S.listo;
+    var b = (prim ? '<div class="hola">Benvenuto! 🖌️</div><p>Prima del primo preventivo, inserisci i tuoi dati. Escono in alto su ogni PDF che mandi al cliente.</p>' : '') +
+      campo('Il tuo nome', 'S.datos.nombre', S.datos.nombre, 'autocomplete="name" placeholder="Es.: Marco Rossi"') +
+      campo('Nome della tua attività (facoltativo)', 'S.datos.empresa', S.datos.empresa, 'placeholder="Es.: Imbiancature Rossi"') +
+      campo('Il tuo WhatsApp', 'S.datos.tel', S.datos.tel, 'inputmode="tel" autocomplete="tel" placeholder="Es.: 347 123 4567"') +
+      campo('Zona in cui lavori', 'S.datos.zona', S.datos.zona, 'placeholder="Es.: Milano e provincia"') +
+      (S.unlock.bar ? '<h2>Il tuo logo</h2><p style="margin:0 0 6px;font-size:13px">Esce in alto su ogni preventivo: il cliente vede un\'impresa, non uno che si arrangia.</p>' +
+        (tieneLogo() ? '<div class="logo-prev"><img src="' + S.datos.logo + '" alt="Il tuo logo"><button type="button" class="btn borde chico" data-act="logoQuitar">Togli</button></div>' : '') +
+        '<label class="btn azul" style="display:block;text-align:center;cursor:pointer">' + (tieneLogo() ? 'Cambia il logo' : '📷 Carica il mio logo') +
+        '<input type="file" id="logoIn" accept="image/*" style="display:none"></label>' +
+        '<p style="font-size:12.5px;color:var(--suave)">Va bene una foto o uno screenshot del logo. Se non ce l\'hai, escono il tuo nome e i tuoi dati come sempre.</p>' : '') +
+      campo('Validità del preventivo (giorni)', 'S.aj.validez', S.aj.validez, 'inputmode="numeric" data-num') +
+      campo('Garanzia che dai', 'S.aj.garantia', S.aj.garantia, '');
+    return {t:prim ? 'I tuoi dati' : 'I miei dati', back:prim ? '' : 'inicio', b:b,
+      f:prim ? '<button class="btn" data-go="precios">Avanti: i miei prezzi →</button>' : ''};
+  },
+
+  precios: function(){
+    var prim = !S.listo;
+    function filas(g){
+      return BASE.filter(function(x){ return x[1] === g; }).map(function(x){
+        return '<div class="pr-row"><span>' + x[2] + '<small>al ' + x[3] + '</small></span><input class="i" data-b="S.precios.' + x[0] + '" data-num value="' + miles(S.precios[x[0]]) + '" ' + DEC + '></div>';
+      }).join('');
+    }
+    var aj = S.aj;
+    var b = '<div class="info">Sono <b>prezzi di partenza</b> (dicembre 2026, medie italiane). <b>Cambiali con i tuoi</b>: tutti i tuoi preventivi escono con il tuo prezzo.</div>' +
+      '<div class="card"><b>Alzare tutti i prezzi in un colpo</b><p style="margin:4px 0 8px;font-size:13px">Per quando aumenta la pittura o i costi ti mangiano il margine.</p>' +
+      '<div class="g2"><input class="i" id="pct" ' + DEC + ' placeholder="Es.: 5 (%)"><button class="btn azul chico" data-act="subir">Alza %</button></div></div>' +
+      '<h2>Manodopera</h2>' + filas('mo') +
+      '<h2>Materiali</h2>' + filas('mat') +
+      (S.unlock.mod ? '<h2>Altri lavori</h2>' + MOD.map(function(m){
+        return '<div class="pr-row"><span>' + m[1] + '<small>manodopera al ' + m[2] + '</small></span><input class="i" data-b="S.precios.m_' + m[0] + '" data-num value="' + miles(S.precios['m_' + m[0]]) + '" ' + DEC + '></div>' +
+          '<div class="pr-row"><span>Materiale<small>al ' + m[2] + '</small></span><input class="i" data-b="S.precios.mm_' + m[0] + '" data-num value="' + miles(S.precios['mm_' + m[0]]) + '" ' + DEC + '></div>';
+      }).join('') : '') +
+      '<h2>Come calcola</h2>' +
+      campo('Altezza normale delle pareti (m)', 'S.aj.alto', String(aj.alto).replace('.', ','), DEC + ' data-num') +
+      check('Togliere porte e finestre dalla parete', 'S.aj.descontar', aj.descontar) +
+      '<p style="font-size:12.5px;color:var(--suave)">Molti imbianchini non le tolgono: rifinire intorno richiede più tempo che pitturare quel pezzo.</p>' +
+      '<div class="g2">' +
+      campo('Idropittura: m² per litro (1 mano)', 'S.aj.rindeLatex', aj.rindeLatex, DEC + ' data-num') +
+      campo('Pittura esterni: m² per litro', 'S.aj.rindeExt', aj.rindeExt, DEC + ' data-num') +
+      campo('Stucco: m² per secchio', 'S.aj.rindeEnduido', aj.rindeEnduido, DEC + ' data-num') +
+      campo('Fissativo: m² per latta da 4 L (concentrato)', 'S.aj.rindeFijador', aj.rindeFijador, DEC + ' data-num') +
+      campo('Antiruggine: m² per barattolo', 'S.aj.rindeEsmalte', aj.rindeEsmalte, DEC + ' data-num') +
+      campo('Margine sul materiale (%)', 'S.aj.desperdicio', aj.desperdicio, DEC + ' data-num') +
+      '</div>' +
+      campo('La tua giornata: il minimo che vuoi guadagnare al giorno', 'S.aj.jornal', miles(aj.jornal), DEC + ' data-num');
+    return {t:'I miei prezzi', back:prim ? 'datos' : 'inicio', b:b,
+      f:prim ? '<button class="btn" data-act="listo">Fatto, iniziamo →</button>' : ''};
+  },
+
+  editar: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    var b = '<h2>Cliente</h2>' +
+      campo('Nome', 'P.cliente.nombre', p.cliente.nombre, 'placeholder="Es.: Giulia"') +
+      '<div class="g2">' + campo('WhatsApp', 'P.cliente.tel', p.cliente.tel, 'inputmode="tel" placeholder="347 123 4567"') +
+      campo('Indirizzo o quartiere', 'P.cliente.dir', p.cliente.dir, '') + '</div>' +
+      '<h2>Ambienti</h2>' +
+      p.amb.map(function(a, i){
+        var pb = 'P.amb.' + i + '.';
+        return '<div class="amb"><div class="amb-top"><input class="i amb-n" data-b="' + pb + 'nombre" value="' + esc(a.nombre) + '">' +
+          '<button class="ib" data-act="dupAmb" data-i="' + i + '" aria-label="Duplica">⧉</button><button class="ib" data-act="delAmb" data-i="' + i + '" aria-label="Elimina">🗑</button></div>' +
+          '<div class="chips">' + NOMBRES_AMB.map(function(n){ return '<button type="button" data-act="nomAmb" data-i="' + i + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+          seg(pb + 'modo', a.modo, [['med', 'Ho le misure'], ['m2', 'So già i m²']]) +
+          (a.modo === 'm2'
+            ? '<div class="g2">' + campo(a.ext ? 'm² di parete esterna' : 'm² di pareti', pb + 'm2p', a.m2p, DEC) + (a.ext ? '' : campo('m² di soffitto', pb + 'm2t', a.m2t, DEC)) + '</div>'
+            : '<div class="g3">' + campo('Lunghezza (m)', pb + 'largo', a.largo, DEC + ' placeholder="3"') + campo('Larghezza (m)', pb + 'ancho', a.ancho, DEC + ' placeholder="3"') + campo('Altezza (m)', pb + 'alto', a.alto, DEC) + '</div>' +
+              (S.aj.descontar ? '<div class="g2">' + campo('Porte', pb + 'puertas', a.puertas, 'inputmode="numeric"') + campo('Finestre', pb + 'ventanas', a.ventanas, 'inputmode="numeric"') + '</div>' : '')) +
+          check('Pareti', pb + 'paredes', a.paredes) +
+          (a.ext ? '' : check('Soffitto', pb + 'techo', a.techo)) +
+          check('È esterno (facciata, balcone, muro di cinta)', pb + 'ext', a.ext) +
+          '<p class="seg-t">Mani</p>' + seg(pb + 'manos', a.manos, [[2, '2 mani'], [3, '3 mani<br><small>colore forte</small>']], true) +
+          '<p class="seg-t">Stato della parete</p>' + seg(pb + 'enduido', a.enduido, [['no', 'Buono'], ['parcial', 'Qualche difetto<br><small>stuccatura</small>'], ['total', 'Da rasare<br><small>rasatura completa</small>']]) +
+          check('Fissativo (parete nuova, macchie o polvere)', pb + 'fijador', a.fijador) +
+          campo('m² con umidità o muffa (se ci sono)', pb + 'humedad', a.humedad, DEC + ' placeholder="0"') +
+          '<div class="vivo" id="va-' + i + '"></div></div>';
+      }).join('') +
+      '<button class="btn borde" data-act="addAmb">+ Aggiungi ambiente</button>' +
+      '<h2>Extra</h2><div class="g2">' +
+      campo('Crepe da riparare (metri)', 'P.ex.grieta', p.ex.grieta, DEC + ' placeholder="0"') +
+      campo('Porte da pitturare', 'P.ex.puerta', p.ex.puerta, 'inputmode="numeric" placeholder="0"') +
+      campo('Ringhiere o cancelli (m²)', 'P.ex.reja', p.ex.reja, DEC + ' placeholder="0"') +
+      campo('Ambienti con mobili', 'P.ex.muebles', p.ex.muebles, 'inputmode="numeric" placeholder="0"') +
+      campo('Giorni di ponteggio o in quota', 'P.ex.andamio', p.ex.andamio, 'inputmode="numeric" placeholder="0"') +
+      '</div>' +
+      (p.ex.otros || []).map(function(o, i){
+        return '<div class="g2" style="grid-template-columns:1fr 110px 42px;align-items:end">' + campo('Altro lavoro', 'P.ex.otros.' + i + '.txt', o.txt, 'placeholder="Es.: lavare la facciata"') +
+          campo('Prezzo', 'P.ex.otros.' + i + '.monto', o.monto, DEC) + '<button class="ib" style="margin-bottom:10px" data-act="delOtro" data-i="' + i + '">🗑</button></div>';
+      }).join('') +
+      '<button class="btn borde" data-act="addOtro">+ Altro lavoro con il suo prezzo</button>' +
+      (S.unlock.mod ? '<h2>🧱 Altri lavori (non pittura)</h2><div class="g2">' +
+        MOD.map(function(m){ return campo(m[1] + ' (' + m[2] + ')', 'P.mod.' + m[0], p.mod[m[0]], DEC + ' placeholder="0"'); }).join('') + '</div>' +
+        '<p style="font-size:12.5px;color:var(--suave);margin-top:-4px">I prezzi e come misurare ognuno sono in <b>Home → Altri lavori</b>.</p>' : '') +
+      '<h2>Materiale e prezzo</h2>' +
+      check('Includere i materiali nel preventivo', 'P.conMat', p.conMat) +
+      '<p style="font-size:12.5px;color:var(--suave);margin-top:-4px">Se la pittura la compra il cliente, togli la spunta: il preventivo esce solo con la manodopera.</p>' +
+      campo('Ritocco solo per questo preventivo (%)', 'P.ajuste', p.ajuste, DEC + ' placeholder="0 (es.: 10 se è lontano o urgente)"') +
+      '<h2>Note</h2><div class="dicta">🎤 <b>Non hai voglia di scrivere?</b> Tocca il microfono della tastiera del telefono e dettalo a voce.</div>' +
+      '<label class="f"><textarea class="i" data-b="P.notas" placeholder="Es.: la parete del bagno ha umidità dal muro del vicino; il cliente vuole bianco gesso.">' + esc(p.notas) + '</textarea></label>';
+    return {t:'Preventivo N. ' + pad(p.num), back:'inicio', b:b,
+      f:'<div class="tot"><small>Totale</small><b id="vt">€ 0</b></div><button class="btn" data-go="ver">Vedi preventivo →</button>',
+      vivo:function(){
+        var r = calc(p);
+        var t = document.getElementById('vt'); if (t) t.textContent = plata(r.total);
+        r.det.forEach(function(x, i){
+          var el = document.getElementById('va-' + i); if (!el) return;
+          var piso = p.amb[i].modo === 'med' ? num(p.amb[i].largo) * num(p.amb[i].ancho) : 0;
+          el.textContent = (x.par + x.tec > 0 ? '📐 Da pitturare: ' + m2(x.par + x.tec) + (piso && !x.ext ? ' (il pavimento è ' + m2(piso) + ')' : '') : '📐 Inserisci le misure');
+        });
+      }};
+  },
+
+  ver: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    var r = calc(p), A = r.A;
+    var b = '<div class="res-top"><small>' + esc(p.cliente.nombre || 'Senza nome') + ' · N. ' + pad(p.num) + ' · ' + esc(p.fecha) + '</small>' +
+      '<div class="grande">' + plata(r.total) + '</div><small>' + (p.conMat ? 'Manodopera + materiali' : 'Solo manodopera (il materiale lo compra il cliente)') + '</small>' +
+      '<div class="m2s">' + (A.parInt ? '<span>Pareti ' + m2(A.parInt) + '</span>' : '') + (A.techo ? '<span>Soffitti ' + m2(A.techo) + '</span>' : '') + (A.parExt ? '<span>Esterno ' + m2(A.parExt) + '</span>' : '') + '</div></div>' +
+      (r.total <= 0 ? '<div class="aviso">Non ci sono ancora misure. Tocca <b>Modifica</b> e inserisci gli ambienti.</div>' : '') +
+      '<button class="btn verde" data-act="pdf" data-k="pres">📄 Manda il PDF su WhatsApp</button>' +
+      '<div class="acc"><button class="btn borde chico" data-act="wa">💬 Manda come testo</button><button class="btn borde chico" data-go="editar">✏️ Modifica</button></div>' +
+      '<button class="btn azul" data-go="queda" style="margin-top:10px">💰 Quanto mi resta davvero?</button>' +
+      '<p class="seg-t" style="margin-top:8px">Stato</p>' + seg('P.estado', p.estado, [['borrador', 'Bozza'], ['enviado', 'Inviato'], ['aprobado', 'Accettato'], ['perdido', 'Perso']]) +
+      '<div class="card"><b>Ambienti</b>' + r.det.map(function(x){ return '<div class="fila"><span><b>' + esc(x.nombre) + '</b><br><small>' + detTxt(x) + '</small></span></div>'; }).join('') + '</div>' +
+      '<div class="card"><b>Manodopera</b><table class="t">' + r.mo.map(function(x){
+        return '<tr><td>' + esc(x.txt) + '<small>' + (x.u ? cantTxt(x.cant, x.u) + ' × ' + plata(x.pu) : '') + '</small></td><td class="n">' + plata(x.tot) + '</td></tr>';
+      }).join('') + '<tr class="tt"><td>Totale manodopera</td><td class="n">' + plata(r.totMO) + '</td></tr></table></div>' +
+      '<div class="card"><b>Materiali</b>' + (p.conMat ? '' : '<p style="font-size:13px;margin:4px 0 0">Non entrano nel totale: li compra il cliente.</p>') +
+      '<table class="t">' + r.mat.map(function(x){
+        return '<tr><td>' + esc(x.txt) + '<small>' + plural(x.cant, x.u) + '</small></td><td class="n">' + plata(x.tot) + '</td></tr>';
+      }).join('') + '<tr class="tt"><td>Totale materiali</td><td class="n">' + plata(r.totMat) + '</td></tr></table></div>' +
+      (S.unlock.adi && (p.adi.length || p.pagos.length) ? '<div class="card"><div class="fila"><span>Totale con gli extra</span><b>' + plata(totalFinal(p)) + '</b></div><div class="fila big"><span>Saldo da incassare</span><span>' + plata(totalFinal(p) - pagado(p)) + '</span></div></div>' : '') +
+      (S.unlock.aum && p.estado === 'enviado' && (p.precios || vencido(p)) ? '<div class="aviso">📈 ' +
+        (vencido(p) ? '<b>Questo preventivo è scaduto il ' + vence(p) + '.</b> ' : '') +
+        (p.precios ? 'Ha i prezzi di quando l\'hai mandato; quelli di oggi sono diversi. ' : '') +
+        'Passalo ai prezzi di oggi prima che il cliente ti dica di sì.' +
+        '<button class="btn" style="margin-top:8px" data-act="aumPres">Passa ai prezzi di oggi</button></div>' : '') +
+      '<h2>Strumenti extra</h2>' +
+      TOOLS_PRES.filter(function(k){ return k !== 'bar' && k !== 'adi' || S.unlock[k]; }).map(function(k){
+        var T = TOOLS[k], on = S.unlock[k];
+        return '<button class="tool" data-act="tool" data-k="' + k + '"><span class="em">' + T.e + '</span><span><b>' + T.t + '</b><small>' + T.d + '</small></span><span class="lk">' + (on ? '›' : '🔒') + '</span></button>';
+      }).join('') +
+      '<div class="sep"></div><div class="acc"><button class="btn borde chico" data-act="dup">⧉ Duplica</button><button class="btn rojo chico" data-act="del">🗑 Elimina</button></div>';
+    return {t:'Preventivo N. ' + pad(p.num), back:'inicio', b:b};
+  },
+
+  queda: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    var q = p.queda, qb = 'P.queda.';
+    var b = '<p>Di quello che incassi di <b>manodopera</b>, quanto ti resta pulito dopo aver pagato l\'aiutante, gli spostamenti e gli attrezzi?</p>' +
+      '<div class="g2">' +
+      campo('Giorni di lavoro', qb + 'dias', q.dias, DEC + ' placeholder="Es.: 4"') +
+      campo('Giorni dell\'aiutante', qb + 'ayDias', q.ayDias, DEC + ' placeholder="0"') +
+      campo('Paga giornaliera dell\'aiutante', qb + 'ayJornal', q.ayJornal, DEC + ' placeholder="Es.: 100"') +
+      campo('Viaggi (andata e ritorno)', qb + 'viajes', q.viajes, DEC + ' placeholder="Es.: 4"') +
+      campo('Costo di ogni viaggio', qb + 'viaje', q.viaje, DEC + ' placeholder="Benzina, autostrada"') +
+      campo('Rulli, pennelli, usura', qb + 'herr', q.herr, DEC + ' placeholder="Es.: 40"') +
+      '</div>' + campo('Altre spese', qb + 'otros', q.otros, DEC + ' placeholder="0"') +
+      '<div class="card" id="vq"></div>';
+    return {t:'Quanto mi resta?', back:'ver', b:b, vivo:function(){
+      var el = document.getElementById('vq'); if (!el) return;
+      var r = calc(p), ay = num(q.ayDias) * num(q.ayJornal), vi = num(q.viajes) * num(q.viaje), he = num(q.herr), ot = num(q.otros);
+      var queda = r.totMO - ay - vi - he - ot, dias = num(q.dias);
+      var h = '<div class="fila"><span>Incassi di manodopera</span><b>' + plata(r.totMO) + '</b></div>' +
+        (ay ? '<div class="fila"><span>− Aiutante</span><span>' + plata(ay) + '</span></div>' : '') +
+        (vi ? '<div class="fila"><span>− Viaggi</span><span>' + plata(vi) + '</span></div>' : '') +
+        (he ? '<div class="fila"><span>− Attrezzi</span><span>' + plata(he) + '</span></div>' : '') +
+        (ot ? '<div class="fila"><span>− Altro</span><span>' + plata(ot) + '</span></div>' : '') +
+        '<div class="fila big"><span>Ti resta</span><span>' + plata(queda) + '</span></div>';
+      if (dias > 0) {
+        var pd = queda / dias, jor = S.aj.jornal;
+        h += '<div class="fila"><span>Per giorno di lavoro</span><b>' + plata(pd) + '</b></div>';
+        if (jor > 0 && pd < jor) {
+          var falta = jor * dias - queda, pct = r.totMO > 0 ? Math.ceil(falta / r.totMO * 100) : 0;
+          h += '<div class="aviso">⚠️ Stai chiedendo <b>meno della tua giornata</b> (' + plata(jor) + ' al giorno). Per arrivarci, alla manodopera mancano <b>' + plata(falta) + '</b> (+' + pct + ' %).</div>' +
+            (pct > 0 ? '<button class="btn" data-act="ajustar" data-v="' + pct + '">Alza questo preventivo del ' + pct + ' %</button>' : '');
+        } else if (jor > 0) {
+          h += '<div class="ok">✅ Ti resta più della tua giornata di ' + plata(jor) + ' al giorno.</div>';
+        }
+      }
+      el.innerHTML = h;
+    }};
+  },
+
+  extras: function(){
+    var b = '<p>Questi strumenti si usano da ogni preventivo. Se ne hai comprato qualcuno, inserisci il codice che ti è arrivato per email.</p>' +
+      TOOLS_TODAS.filter(function(k){ return ['lista', 'sena', 'opc'].indexOf(k) > -1 || S.unlock[k]; }).map(function(k){
+        var T = TOOLS[k];
+        return '<div class="tool" style="cursor:default"><span class="em">' + T.e + '</span><span><b>' + T.t + '</b><small>' + T.d + '</small></span><span class="lk">' + (S.unlock[k] ? '✅' : '🔒') + '</span></div>';
+      }).join('') +
+      '<h2>Ho un codice</h2><div class="g2" style="grid-template-columns:1fr 110px"><input class="i" id="cod" placeholder="PYC-XXXX-0000" autocapitalize="characters"><button class="btn azul chico" data-act="codigo">Attiva</button></div>';
+    return {t:'Strumenti extra', back:V.id && pres() ? 'ver' : 'inicio', b:b};
+  },
+
+  aum: function(){
+    if (!S.unlock.aum) return VIEWS.extras();
+    var b, a = aumPend();
+    if (!PJ) {
+      cargarPJ();
+      b = '<p>Sto cercando i prezzi del mese… Se non hai internet, si aggiornano la prossima volta che apri l\'app con la connessione.</p>';
+    } else if (!a) {
+      var ms = PJ.meses.filter(function(m){ return m.mes === S.aum.mes; })[0];
+      b = '<div class="ok">✅ I tuoi prezzi sono aggiornati' + (ms ? ' (' + esc(ms.nombre) + ')' : '') + '.</div>' +
+        '<p>Ogni mese arrivano i nuovi prezzi dei materiali e di quanto deve salire la manodopera. Quando arrivano, ti avvisiamo nella home.</p>';
+    } else {
+      b = '<p>Sono arrivati i prezzi di <b>' + esc(a.last.nombre) + '</b>. Si applicano ai <b>tuoi</b> prezzi, nella stessa proporzione in cui sono cambiati.</p>' +
+        (a.last.nota ? '<div class="info">' + esc(a.last.nota) + '</div>' : '') +
+        (a.it.length ? '<h2>Materiali</h2><div class="card">' + a.it.map(function(x){
+          return '<div class="fila"><span>' + esc(P[x.id].n) + '<br><small>' + plata(x.antes) + ' → ' + plata(x.nuevo) + '</small></span><b>' + pctTxt(x.f) + '</b></div>';
+        }).join('') + '</div>' : '<p>I materiali non sono cambiati.</p>') +
+        (a.mo > 0 ? '<h2>Manodopera</h2><div class="card"><div class="fila"><span>Per non perdere contro gli aumenti, la tua manodopera deve salire del</span><b>' + pctTxt(1 + a.mo) + '</b></div></div>' : '') +
+        '<p style="font-size:12.5px;color:var(--suave)">I preventivi che hai già mandato o che ti hanno accettato <b>non cambiano</b>: restano con il prezzo che ha visto il cliente.</p>' +
+        '<button class="btn" data-act="aumAplicar" data-mo="1">Aggiorna ' + (a.mo > 0 ? 'materiali e manodopera' : 'i miei prezzi') + '</button>' +
+        (a.mo > 0 && a.it.length ? '<button class="btn borde" style="margin-top:8px" data-act="aumAplicar" data-mo="0">Solo i materiali</button>' : '');
+    }
+    return {t:'Prezzi del mese', back:'inicio', b:b};
+  },
+
+  lista: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    var r = calc(p);
+    var b = '<p>Quello che il cliente deve comprare per <b>' + esc(p.cliente.nombre || 'questo lavoro') + '</b>, con un margine del ' + S.aj.desperdicio + ' %. Così non avanza e non manca niente, e non ti chiama a metà lavoro perché è finita la pittura.</p>' +
+      '<div class="card"><table class="t">' + r.mat.map(function(x){ return '<tr><td>☐ ' + esc(x.txt) + '</td><td class="n"><b>' + plural(x.cant, x.u) + '</b></td></tr>'; }).join('') + '</table></div>' +
+      check('Mostra il prezzo indicativo di ogni cosa', 'P.listaPrecios', p.listaPrecios) +
+      '<button class="btn verde" data-act="pdf" data-k="lista">📄 Manda la lista su WhatsApp</button>' +
+      '<button class="btn borde" data-act="waLista">💬 Manda come testo</button>';
+    return {t:'Lista materiali', back:'ver', b:b};
+  },
+
+  sena: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    var s = p.sena, sb = 'P.sena.';
+    var b = '<p>Un accordo semplice perché il cliente confermi con un acconto e resti scritto cosa include il lavoro. Con la ricevuta dell\'acconto.</p>' +
+      '<div class="g2">' + campo('Acconto (%)', sb + 'pct', s.pct, DEC) + campo('Durata (giorni lavorativi)', sb + 'plazo', s.plazo, 'inputmode="numeric" placeholder="Es.: 5"') + '</div>' +
+      campo('Data di inizio', sb + 'inicio', s.inicio, 'placeholder="Es.: lunedì 1/12"') +
+      campo('Modalità di pagamento', sb + 'forma', s.forma, '') +
+      '<div class="card" id="vs"></div>' +
+      '<button class="btn verde" data-act="pdf" data-k="sena">📄 Manda l\'accordo su WhatsApp</button>' +
+      '<p style="font-size:12px;color:var(--suave)">È un modello indicativo. Per lavori grandi, chiedi a un avvocato o a un commercialista.</p>';
+    return {t:'Contratto e acconto', back:'ver', b:b, vivo:function(){
+      var el = document.getElementById('vs'); if (!el) return;
+      var t = calc(p).total, se = r100(t * num(s.pct) / 100);
+      el.innerHTML = '<div class="fila"><span>Totale del lavoro</span><b>' + plata(t) + '</b></div><div class="fila"><span>Acconto (' + num(s.pct) + ' %) alla conferma</span><b>' + plata(se) + '</b></div><div class="fila big"><span>Saldo a fine lavori</span><span>' + plata(t - se) + '</span></div>';
+    }};
+  },
+
+  opc: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    var b = '<p>Mandi 3 opzioni del <b>tuo</b> lavoro. Il cliente smette di confrontarti con il più economico e sceglie tra le tue opzioni (quasi sempre quella in mezzo).</p><div class="opc3">' +
+      OPC.map(function(o){
+        var r = calc(p, o.o);
+        return '<div class="card' + (o.k === 'rec' ? ' rec' : '') + '"><b>' + o.t + (o.k === 'rec' ? ' ⭐' : '') + '</b><p style="font-size:13px;margin:4px 0">' + o.d + '</p><div class="fila big"><span>Totale</span><span>' + plata(r.total) + '</span></div></div>';
+      }).join('') + '</div>' +
+      '<button class="btn verde" data-act="pdf" data-k="opc">📄 Manda le 3 opzioni su WhatsApp</button>';
+    return {t:'3 opzioni', back:'ver', b:b};
+  },
+
+  /* ---------- OTO 1: Non Farti Battere da Chi Costa Meno ---------- */
+  bar: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    if (!S.unlock.bar) return VIEWS.extras();
+    var n = nomCli(p), r = calc(p), tel = p.cliente.tel, d = diasDesde(p.envTs);
+    var b = '<p>Copia la risposta giusta e mandala così com\'è (o cambiala come vuoi). Ha già i numeri di <b>questo</b> preventivo.</p>' +
+      (r.total <= 0 ? '<div class="aviso">Questo preventivo non ha ancora le misure: inseriscile perché le risposte escano con i numeri.</div>' : '') +
+      '<h2>Quando ti dicono…</h2>' +
+      msg('«È caro»', 'Ciao' + n + '! Ti capisco, nessuno vuole pagare più del giusto. Ti spiego cosa paghi con ' + plata(r.total) + ':\n\n' + incluye(p).map(function(x){ return '• ' + x; }).join('\n') +
+        '\n\nNon è un prezzo buttato lì: sono ' + m2(r.A.parInt + r.A.techo + r.A.parExt) + ' misurati uno per uno. Se vuoi, lo sistemiamo togliendo qualche parte, ma la qualità del lavoro non la abbasso. Quale parte vorresti rivedere?', tel) +
+      msg('«Un altro mi chiede meno»', 'Fai benissimo a confrontare' + n + '. Per confrontare alla pari, chiedi all\'altro se il suo prezzo include:\n\n' + incluye(p).map(function(x){ return '☐ ' + x; }).join('\n') +
+        '\n\nQuasi sempre a quello più economico manca qualcosa di questa lista, e poi te lo fa pagare a parte o non lo fa. Se ti include tutto questo per meno, dimmelo e ne parliamo.', tel) +
+      msg('«Mi fai uno sconto?»', textoDescuento(p, n), tel) +
+      msg('«Ci penso» o «Ti faccio sapere»', 'Certo' + n + ', pensaci con calma. Due cose da tenere presenti: il prezzo vale fino al ' + vence(p) + ' (dopo la pittura di solito aumenta) e ho posto per iniziare la settimana prossima. C\'è qualcosa che ti fa dubitare e che posso chiarirti adesso? Se è il prezzo, dimmelo senza problemi e troviamo il modo.', tel) +
+      msg('«Lo rimando più avanti»', 'Nessun problema' + n + '. Ti va se ti scrivo tra un mese? Così ti aggiorno il prezzo e vediamo se ti torna. Comunque il preventivo resta salvato e lo riprendiamo quando vuoi.', tel) +
+      '<h2>Se non ti risponde</h2>' +
+      '<p>' + (p.envTs ? 'L\'hai mandato <b>' + d + (d === 1 ? ' giorno' : ' giorni') + '</b> fa. ' : 'Segnalo come <b>Inviato</b> e l\'app ti avvisa nella home quando scrivergli. ') + 'Quando ne mandi uno, resta spuntato.</p>' +
+      msg((p.seg.d2 ? '✅ ' : '') + 'Giorno 2: perché non resti visualizzato', 'Ciao' + n + '! Sei riuscito a vedere il preventivo per la pittura? Te lo riassumo: ' + m2(r.A.parInt + r.A.techo + r.A.parExt) + ' da pitturare, ' + plata(r.total) + (p.conMat ? ' con i materiali' : '') + '. Se qualcosa non è chiaro, dimmelo e te lo spiego in due minuti. 👍', tel, 'd2') +
+      msg((p.seg.d5 ? '✅ ' : '') + 'Giorno 5: l\'agenda', 'Ciao' + n + ', ti scrivo perché sto organizzando l\'agenda delle prossime settimane e volevo sapere se ti tengo un posto per la pittura. Sei ancora dell\'idea di farla?', tel, 'd5') +
+      msg((p.seg.d10 ? '✅ ' : '') + 'Giorno 10: l\'ultimo', 'Ciao' + n + '! Ultimo messaggio, così non ti riempio la chat 😊. La rimandiamo più avanti o c\'è qualcosa del preventivo che non ti ha convinto? Mi serve molto saperlo, anche se è un no.', tel, 'd10') +
+      '<div class="info"><b>3 regole:</b> non abbassare mai il prezzo senza togliere qualcosa dal lavoro; rispondi lo stesso giorno; e se ti dice di no, chiedi perché (è quello che ti insegna di più).</div>';
+    return {t:TOOLS.bar.t, back:'ver', b:b};
+  },
+
+  /* ---------- OTO 2: Fatti Cercare dai Clienti ---------- */
+  cli: function(){
+    if (!S.unlock.cli) return VIEWS.extras();
+    var D = S.datos, nom = D.nombre || 'il tuo nome', zona = D.zona || 'la tua zona', tel = D.tel || 'il tuo WhatsApp', emp = D.empresa ? ' (' + D.empresa + ')' : '';
+    S.plan = S.plan || {};
+    var plan = [['Configurare WhatsApp Business con i testi qui sotto', 'wab'], ['Mandare il messaggio a 20 conoscenti', 'con'], ['Pubblicare in 5 gruppi Facebook del quartiere', 'gru'], ['Pubblicare su Marketplace e su Subito', 'mkt'], ['Stampare 50 volantini e lasciarli al colorificio, alla ferramenta e al bar', 'vol'], ['Chiedere una raccomandazione ai tuoi ultimi 3 clienti', 'rec'], ['Mettere un prima e dopo nel tuo stato', 'est']];
+    var hechos = plan.filter(function(x){ return S.plan[x[1]]; }).length;
+    var aprob = S.pres.filter(function(p){ return p.estado === 'aprobado'; });
+    var viejos = aprob.filter(function(p){ return diasDesde(p.ts) >= 300; });
+    var perd = S.pres.filter(function(p){ return p.estado === 'perdido' && diasDesde(p.ts) >= 30; });
+    var b = '<p>Tutto esce con i tuoi dati. Se qualcosa dice «la tua zona» o «il tuo nome», completali in <b>I miei dati</b>.</p>' +
+      (!D.nombre || !D.zona || !D.tel ? '<button class="btn borde" data-go="datos">👤 Completa i miei dati</button>' : '') +
+      '<h2>Il tuo piano di 7 giorni (' + hechos + ' su 7)</h2><div class="card">' + plan.map(function(x, i){ return check('Giorno ' + (i + 1) + ': ' + x[0], 'S.plan.' + x[1], S.plan[x[1]]); }).join('') + '</div>' +
+      '<h2>Volantini da stampare</h2><div class="card"><p>4 volantini per foglio A4, con il tuo nome, la tua zona e il tuo WhatsApp in grande. Stampali in qualsiasi copisteria o cartoleria.</p><button class="btn azul" data-act="volante">📄 Scarica i volantini (PDF)</button></div>' +
+      '<h2>Da pubblicare</h2>' +
+      msg('Marketplace o Subito (titolo e descrizione)', 'Imbianchino a ' + zona + ' · Preventivo scritto in giornata\n\nPitturo interni, soffitti, facciate, ringhiere e cancelli. Tratto umidità e muffa e faccio rasature. Ti mando il preventivo su WhatsApp con tutto quello che include, manodopera e materiali separati, così sai cosa paghi.\n\n' + nom + emp + ' · WhatsApp ' + tel) +
+      msg('Gruppo Facebook del quartiere', 'Ciao a tutti! 👋 Sono ' + nom + ', imbianchino di ' + zona + '. Se state pensando di pitturare prima delle feste o di sistemare quella macchia di umidità, vi mando il preventivo scritto in giornata, con i metri misurati e tutto quello che include. Senza impegno. WhatsApp ' + tel + '. Grazie!') +
+      msg('Gruppo, con foto del prima e dopo', 'Vi condivido un lavoro che abbiamo finito questa settimana a ' + zona + ' (scorrete per vedere il prima 👉). Se avete qualcosa da pitturare, vi mando un preventivo scritto gratuito: ' + tel + '. ' + nom) +
+      msg('Quando qualcuno chiede «qualcuno mi consiglia un imbianchino?»', 'Ciao! Sono ' + nom + ', imbianchino di ' + zona + '. Posso mandarti il preventivo scritto oggi stesso, con quello che include. Ti scrivo in privato o scrivimi al ' + tel + ' 🙌') +
+      msg('Stato di WhatsApp: agenda', '📅 Ho posto per iniziare la settimana prossima.\nInterni, facciate, ringhiere e umidità.\nPreventivo scritto, con tutto quello che include.\nScrivimi 👉 ' + tel) +
+      msg('Stato di WhatsApp: prima e dopo', 'Ecco com\'è venuto 👆 (scorri per vedere il prima). Hai qualcosa da pitturare? Ti mando il preventivo in giornata.') +
+      msg('Per i tuoi conoscenti (lista broadcast)', 'Ciao! Come va? Ti scrivo perché sto prendendo lavori di pittura per le prossime settimane a ' + zona + '. Se tu o qualcuno che conosci deve pitturare, passagli il mio numero: ' + tel + '. Preventivo scritto e senza impegno. Grazie in anticipo! 🙏') +
+      msg('Da dire al colorificio o alla ferramenta', 'Buongiorno, sono ' + nom + ', imbianchino della zona. Compro qui il materiale per i miei lavori. Posso lasciarvi qualche volantino? Se qualcuno vi chiede un imbianchino, potete consigliarmi. E se volete, io mando i miei clienti a comprare da voi.') +
+      '<h2>WhatsApp Business</h2><p>Scarica l\'app <b>WhatsApp Business</b> (è gratis e usa lo stesso numero). Incolla questi testi in Impostazioni → Strumenti aziendali.</p>' +
+      msg('Descrizione del profilo', 'Imbianchino a ' + zona + '. Interni, soffitti, facciate, ringhiere, umidità e rasature. Preventivo scritto in giornata, con manodopera e materiali separati. Garanzia di ' + S.aj.garantia + '.') +
+      msg('Messaggio di benvenuto', 'Ciao! Grazie per avermi scritto 🖌️ Sono ' + nom + '. Per farti un preventivo giusto, mandami: 1) cosa vuoi pitturare (ambienti, facciata, ringhiere), 2) foto delle pareti e 3) la tua zona. Ti rispondo oggi.') +
+      msg('Messaggio di assenza', 'Ciao! Adesso sono in cantiere e non posso rispondere. Ti rispondo appena finisco, oggi stesso. Se puoi, lasciami le foto di quello che vuoi pitturare e la tua zona. 🖌️') +
+      msg('Risposta rapida a «quanto chiedi al metro?»', 'Dipende da come è la parete (se va rasata, se ha umidità, quante mani servono). Per non darti un numero che poi cambia, mandami foto e misure, o passo a vedere gratis, e ti mando il preventivo scritto con tutto quello che include.') +
+      '<h2>I tuoi clienti ti portano clienti</h2>' +
+      campo('Link per lasciare una recensione su Google (facoltativo)', 'S.datos.google', D.google || '', 'placeholder="Lo prendi dal tuo profilo di Google Maps"') +
+      (aprob.length ? aprob.slice(-5).reverse().map(function(p){
+        var n = nomCli(p);
+        return msg('Chiedere una raccomandazione a ' + esc(p.cliente.nombre || 'il tuo cliente'), 'Ciao' + n + '! Come sta venendo la pittura? Volevo chiederti un favore: se conosci qualcuno che deve pitturare, gli passeresti il mio numero? Per me è il modo migliore per trovare lavoro. ' + (D.google ? 'E se hai un minuto, mi aiuta tantissimo se lasci una recensione qui: ' + D.google + ' ' : '') + 'Grazie! 🙏', p.cliente.tel);
+      }).join('') : '<p class="vacio">Quando segni dei preventivi come <b>Accettato</b>, qui compaiono i tuoi clienti con il messaggio per chiedere una raccomandazione.</p>') +
+      (viejos.length ? '<h2>Quelli che hai pitturato un anno fa</h2>' + viejos.map(function(p){
+        return msg('Riproporti a ' + esc(p.cliente.nombre || 'il tuo cliente'), 'Ciao' + nomCli(p) + '! Sono ' + nom + ', l\'imbianchino. È passato un anno da quando abbiamo pitturato casa tua. Vuoi che passi a vedere com\'è rimasta e se c\'è qualche ritocco o qualche ambiente da fare? Passo gratis.', p.cliente.tel);
+      }).join('') : '') +
+      (perd.length ? '<h2>Quelli che hanno detto di no più di un mese fa</h2>' + perd.slice(-5).map(function(p){
+        return msg('Riscrivere a ' + esc(p.cliente.nombre || 'il tuo cliente'), 'Ciao' + nomCli(p) + '! Come stai? Tempo fa ti avevo mandato il preventivo per la pittura. Sei riuscito a farla? Se è ancora in sospeso, te lo aggiorno e vediamo come farlo tornare.', p.cliente.tel);
+      }).join('') : '') +
+      '<div class="info">Non c\'è un modo onesto di promettere quanti clienti troverai: dipende dalla tua zona e da quante volte pubblichi. Una cosa sì: chi pubblica ogni settimana e chiede una raccomandazione a ogni cliente smette di dipendere dal telefono che squilla.</div>';
+    return {t:TOOLS.cli.t, back:'inicio', b:b};
+  },
+
+  /* ---------- OTO 3: Mai Più Lavori Gratis ---------- */
+  adi: function(){
+    var p = pres(); if (!p) return VIEWS.inicio();
+    if (!S.unlock.adi) return VIEWS.extras();
+    var n = nomCli(p), tel = p.cliente.tel, r = calc(p);
+    var tf = totalFinal(p), pg = pagado(p), saldo = tf - pg;
+    var adOk = tf - r.total;
+    var COMUNES = ['Pitturare telai e mazzette', 'Spostare e coprire i mobili', 'Sistemare intonaco che si stacca', 'Una mano in più', 'Pitturare i battiscopa', 'Pulizia finale del cantiere', 'Tornare per ritocchi chiesti dal cliente', 'Togliere e rimettere tende o lampade'];
+    var b = '<div class="card"><div class="fila"><span>Preventivo</span><b>' + plata(r.total) + '</b></div>' +
+      (adOk ? '<div class="fila"><span>+ Extra accettati</span><b>' + plata(adOk) + '</b></div>' : '') +
+      '<div class="fila"><span>Totale del lavoro</span><b>' + plata(tf) + '</b></div>' +
+      '<div class="fila"><span>− Già pagato</span><b>' + plata(pg) + '</b></div>' +
+      '<div class="fila big"><span>Saldo da incassare</span><span>' + plata(saldo) + '</span></div></div>' +
+      '<h2>1. Extra: prima il sì, poi il lavoro</h2>' +
+      '<p>Se in cantiere salta fuori qualcosa che non era nel preventivo, inseriscilo qui e mandagli la richiesta di OK <b>prima</b> di farlo. Così resta scritto e si somma da solo al saldo.</p>' +
+      p.adi.map(function(a, i){
+        return '<div class="card"><div class="fila" style="border:0"><span><b>' + esc(a.txt || 'Extra') + '</b></span><b>' + plata(num(a.monto)) + '</b></div>' +
+          seg('P.adi.' + i + '.estado', a.estado, [['pend', 'Aspetto l\'OK'], ['ok', 'Accettato'], ['no', 'Non l\'ha voluto']]) +
+          '<div class="acc" style="grid-template-columns:1fr 56px">' + btnMsg('Chiedi l\'OK su WhatsApp', 'Ciao' + n + '! Prima di farlo ti avviso: «' + (a.txt || 'questo lavoro') + '» non era nel preventivo. Costa ' + plata(num(a.monto)) + '. Ti va bene che lo faccia? Se mi dici di sì, lo aggiungo al saldo finale.', tel) +
+          '<button class="btn rojo chico" data-act="delAdi" data-i="' + i + '">🗑</button></div></div>';
+      }).join('') +
+      '<div class="card"><b>Nuovo extra</b><div class="chips" style="margin-top:8px">' + COMUNES.map(function(c){ return '<button type="button" data-act="chipAdi" data-n="' + esc(c) + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<label class="f"><span>Cos\'è</span><input class="i" id="adT" placeholder="Es.: pitturare la ringhiera del balcone"></label>' +
+      '<div class="g2" style="grid-template-columns:1fr 130px;align-items:end"><label class="f"><span>Prezzo</span><input class="i" id="adM" ' + DEC + ' placeholder="Es.: 150"></label><button class="btn azul chico" style="margin-bottom:10px" data-act="addAdi">Aggiungi</button></div></div>' +
+      '<h2>2. Quello che ti sta pagando</h2>' +
+      (p.pagos.length ? '<div class="card">' + p.pagos.map(function(x, i){ return '<div class="fila"><span>' + esc(x.txt) + '<br><small>' + esc(x.fecha) + '</small></span><span><b>' + plata(num(x.monto)) + '</b> <button class="ib" data-act="delPago" data-i="' + i + '">🗑</button></span></div>'; }).join('') + '</div>' : '') +
+      '<div class="card"><div class="seg" id="pgT">' + ['Acconto', 'Pagamento parziale', 'Saldo'].map(function(t, i){ return '<button type="button" data-act="pgTipo" data-v="' + t + '" class="' + (i === 0 ? 'on' : '') + '">' + t + '</button>'; }).join('') + '</div>' +
+      '<div class="g2" style="grid-template-columns:1fr 130px;align-items:end"><label class="f"><span>Importo ricevuto</span><input class="i" id="pgM" ' + DEC + ' placeholder="' + miles(num(p.sena.pct) ? r100(tf * num(p.sena.pct) / 100) : 0) + '"></label><button class="btn azul chico" style="margin-bottom:10px" data-act="addPago">Segna</button></div></div>' +
+      '<h2>3. Verbale di consegna</h2><div class="card"><p>Il giorno in cui finisci: un PDF con tutto quello che hai fatto, gli extra accettati, quello che ti ha già pagato e il saldo, con lo spazio per la firma di accettazione. Chiude il cantiere ed evita il «già che ci sei, pitturami anche questo».</p>' +
+      '<button class="btn verde" data-act="pdf" data-k="acta">📄 Manda il verbale su WhatsApp</button></div>' +
+      '<h2>4. Per incassare il saldo</h2>' +
+      (saldo <= 0 ? '<div class="ok">✅ Questo lavoro è incassato tutto.</div>' :
+        msg('Il giorno in cui finisci', 'Ciao' + n + '! Abbiamo finito 🎉 Ti mando il verbale di consegna con tutto quello che abbiamo fatto. Resta un saldo di ' + plata(saldo) + '. ' + (p.sena.forma ? 'Puoi pagarlo con ' + p.sena.forma.toLowerCase() + '. ' : '') + 'Qualsiasi dettaglio che vedi, dimmelo e lo sistemiamo. Grazie della fiducia!', tel) +
+        msg('Dopo 3 giorni', 'Ciao' + n + ', come stai? Com\'è venuto tutto? Ti ricordo il saldo della pittura: ' + plata(saldo) + '. Dimmi quando ti è comodo, così passo a ritirarlo o ti mando i dati per il bonifico.', tel) +
+        msg('Dopo una settimana', 'Ciao' + n + '. Ti riscrivo per il saldo di ' + plata(saldo) + '. Se ti è difficile pagarlo tutto in una volta, dimmelo e lo facciamo in 2 rate, nessun problema. Quello che mi serve è fissare una data.', tel) +
+        msg('Dopo 2 settimane (deciso e con rispetto)', 'Ciao' + n + '. Sono passate due settimane da quando abbiamo consegnato il lavoro e il saldo di ' + plata(saldo) + ' è ancora in sospeso. È il mio stipendio e mi serve per i materiali del prossimo cantiere. Mi confermi oggi in che giorno lo paghi? Ti riallego il verbale firmato.', tel)) +
+      '<div class="info"><b>La regola:</b> nessun extra si inizia senza un «sì» scritto, e del saldo si parla il giorno della consegna, non una settimana dopo.</div>';
+    return {t:TOOLS.adi.t, back:'ver', b:b};
+  },
+
+  /* ---------- OTO 4: Basta Dire «Questo Non lo Faccio» ---------- */
+  mod: function(){
+    if (!S.unlock.mod) return VIEWS.extras();
+    var b = '<p>Adesso puoi preventivare questi lavori nello stesso preventivo della pittura. Entra in un preventivo → <b>Modifica</b> → <b>Altri lavori</b> e metti i m².</p>' +
+      '<div class="info">Sono <b>prezzi di partenza</b> (indicativi, dicembre 2026). Cambiali con i tuoi qui sotto: quello della manodopera e quello del materiale al m².</div>' +
+      MOD.map(function(m){
+        return '<div class="card"><b>' + m[1] + '</b><p style="font-size:13px;margin:6px 0 8px">' + m[5] + '</p>' +
+          '<div class="g2">' + campo('Manodopera al ' + m[2], 'S.precios.m_' + m[0], miles(S.precios['m_' + m[0]]), DEC + ' data-num') +
+          campo('Materiale al ' + m[2], 'S.precios.mm_' + m[0], miles(S.precios['mm_' + m[0]]), DEC + ' data-num') + '</div></div>';
+      }).join('') +
+      '<div class="info"><b>Prima di dire di sì:</b> se non l\'hai mai fatto, fai il primo a casa tua o di un conoscente. E se il lavoro è troppo grande (strutture, gas, impianto elettrico), consiglia qualcun altro: anche questo porta clienti.</div>';
+    return {t:TOOLS.mod.t, back:'inicio', b:b};
+  },
+
+  copia: function(){
+    var b = '<p>I tuoi preventivi e i tuoi prezzi si salvano <b>su questo telefono</b>. Se cambi telefono o cancelli i dati del browser, si perdono. Salva una copia ogni tanto (per esempio, mandatela su WhatsApp da solo).</p>' +
+      '<button class="btn azul" data-act="exportar">💾 Salva copia</button>' +
+      '<h2>Recuperare una copia</h2><p>Scegli il file <b>dipingi-e-incassa-copia.json</b>. Sostituisce quello che c\'è adesso su questo telefono.</p>' +
+      '<input type="file" id="imp" accept=".json,application/json" class="i">';
+    return {t:'Copia di sicurezza', back:'inicio', b:b};
+  },
+
+  ayuda: function(){
+    var b = '<p>Mettila sulla schermata del telefono e aprila come qualsiasi app, senza cercare l\'email.</p>' +
+      '<div class="card"><b>Android (Chrome)</b><p style="margin-top:6px">1. Tocca i 3 puntini ⋮ in alto a destra.<br>2. Tocca <b>«Aggiungi a schermata Home»</b> (o «Installa app»).<br>3. Fatto: ti resta l\'icona.</p></div>' +
+      '<div class="card"><b>iPhone (Safari)</b><p style="margin-top:6px">1. Tocca il tasto condividi (il quadrato con la freccia).<br>2. Tocca <b>«Aggiungi alla schermata Home»</b>.<br>3. Fatto.</p></div>' +
+      '<div class="info">Salva anche il link dell\'email: se un giorno cambi telefono, entri con lo stesso link e recuperi la tua copia.</div>';
+    return {t:'Mettila sul telefono', back:'inicio', b:b};
+  },
+
+  como: function(){
+    var b = '<div class="card"><b>1. Misura e inserisci</b><p style="margin-top:6px">Lunghezza, larghezza e altezza di ogni ambiente. L\'app calcola i m² di pareti e soffitto (una stanza 3×3 ha 9 m² di pavimento ma <b>41 m² da pitturare</b>).</p></div>' +
+      '<div class="card"><b>2. Segna com\'è la parete</b><p style="margin-top:6px">Buona, con qualche difetto o da rasare; fissativo, umidità, 3 mani se il colore è forte. Ogni cosa si fa pagare: niente resta in regalo.</p></div>' +
+      '<div class="card"><b>3. Mandalo su WhatsApp</b><p style="margin-top:6px">PDF con il tuo nome, la manodopera e il materiale separati, e la validità. Il cliente vede tutto quello che fai e non tratta alla cieca.</p></div>' +
+      '<div class="card"><b>4. Guarda quanto ti resta</b><p style="margin-top:6px">Togli aiutante, viaggi e attrezzi. Se al giorno ti resta meno della tua giornata, l\'app ti dice quanto alzare.</p></div>';
+    return {t:'Come si usa', back:'inicio', b:b};
+  }
+};
+
+/* ============ Acciones ============ */
+function setPath(root, path, val){
+  var ps = path.split('.'), o = root;
+  for (var i = 0; i < ps.length - 1; i++) o = o[ps[i]];
+  o[ps[ps.length - 1]] = val;
+}
+function setB(t){
+  var path = t.dataset.b, root = path.charAt(0) === 'P' ? pres() : S;
+  if (!root) return;
+  var val = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.num !== undefined && t.type !== 'checkbox') val = num(val);
+  setPath(root, path.slice(2), val);
+}
+
+var ACT = {
+  nuevo: function(){ var p = nuevoPres(); S.pres.push(p); guardar(); go('editar', p.id); },
+  listo: function(){ S.listo = true; guardar(); go('inicio'); },
+  seg: function(t){
+    var root = t.dataset.b.charAt(0) === 'P' ? pres() : S;
+    setPath(root, t.dataset.b.slice(2), t.dataset.int !== undefined ? parseInt(t.dataset.v, 10) : t.dataset.v);
+    guardar(); rerender();
+  },
+  addAmb: function(){ var p = pres(); p.amb.push(nuevoAmb(['Camera', 'Cucina', 'Bagno', 'Corridoio', 'Sala da pranzo'][Math.min(p.amb.length - 1, 4)])); guardar(); rerender(); },
+  dupAmb: function(t){ var p = pres(), a = JSON.parse(JSON.stringify(p.amb[+t.dataset.i])); a.id = uid(); a.nombre += ' 2'; p.amb.splice(+t.dataset.i + 1, 0, a); guardar(); rerender(); },
+  delAmb: function(t){ var p = pres(); if (p.amb.length === 1) { toast('Deve restare almeno un ambiente'); return; } if (!confirm('Eliminare «' + p.amb[+t.dataset.i].nombre + '»?')) return; p.amb.splice(+t.dataset.i, 1); guardar(); rerender(); },
+  nomAmb: function(t){ var p = pres(), a = p.amb[+t.dataset.i]; a.nombre = t.dataset.n; if (AMB_EXT.indexOf(t.dataset.n) > -1) a.ext = true; guardar(); rerender(); },
+  addOtro: function(){ var p = pres(); p.ex.otros = p.ex.otros || []; p.ex.otros.push({txt:'', monto:''}); guardar(); rerender(); },
+  delOtro: function(t){ pres().ex.otros.splice(+t.dataset.i, 1); guardar(); rerender(); },
+  subir: function(){
+    var pct = num(document.getElementById('pct').value);
+    if (!pct) { toast('Scrivi di quanti % vuoi alzare'); return; }
+    if (!confirm('Alzare tutti i tuoi prezzi del ' + pct + ' %?')) return;
+    for (var k in S.precios) S.precios[k] = rp(S.precios[k] * (1 + pct / 100));
+    guardar(); rerender(); toast('Fatto: tutti i tuoi prezzi sono saliti del ' + pct + ' %');
+  },
+  ajustar: function(t){ var p = pres(); p.ajuste = String(Math.round(num(p.ajuste) + (100 + num(p.ajuste)) * num(t.dataset.v) / 100)); guardar(); rerender(); toast('Manodopera ritoccata'); },
+  dup: function(){
+    var p = JSON.parse(JSON.stringify(pres())); S.num = (S.num || 0) + 1;
+    p.id = uid(); p.num = S.num; p.ts = Date.now(); p.fecha = hoy(); p.estado = 'borrador'; p.cliente.nombre = (p.cliente.nombre || '') + ' (copia)';
+    S.pres.push(p); guardar(); go('editar', p.id);
+  },
+  del: function(){ var p = pres(); if (!confirm('Eliminare il preventivo di ' + (p.cliente.nombre || 'questo cliente') + '? Non si può annullare.')) return; S.pres = S.pres.filter(function(x){ return x.id !== p.id; }); guardar(); go('inicio', null); },
+  tool: function(t){ var k = t.dataset.k; if (S.unlock[k]) go(k); else go('extras'); },
+  aumAplicar: function(t){
+    var a = aumPend(); if (!a) return;
+    congelar();
+    a.it.forEach(function(x){ S.precios[x.id] = x.nuevo; });
+    if (t.dataset.mo === '1' && a.mo > 0) for (var k in S.precios) if (P[k] && (P[k].g === 'mo' || P[k].g === 'mod')) S.precios[k] = rp(S.precios[k] * (1 + a.mo));
+    S.aum.mes = a.last.mes; guardar(); go('inicio'); toast('✅ I tuoi prezzi sono aggiornati (' + a.last.nombre + ')');
+  },
+  aumPres: function(){
+    var p = pres(), antes = calc(p).total;
+    delete p.precios; p.ts = Date.now(); p.fecha = hoy();
+    guardar(); rerender(); toast('Nuovo totale: ' + plata(calc(p).total) + ' (prima ' + plata(antes) + '). Rimandaglielo.');
+  },
+  codigo: function(){
+    var c = document.getElementById('cod').value;
+    probarCodigo(c).then(function(k){ if (k) { toast('✅ Attivato: ' + TOOLS[k].t); if (k === 'aum') cargarPJ(); rerender(); } else toast('Questo codice non è valido. Copialo esattamente dall\'email.'); });
+  },
+  pdf: function(t){ hacerPDF(t.dataset.k); },
+  logoQuitar: function(){ delete S.datos.logo; delete S.datos.logoR; guardar(); rerender(); toast('Logo tolto'); },
+  waTxt: function(t){
+    var m = MSGS[+t.dataset.i]; if (!m) return;
+    window.open(waLink(m.tel, m.txt), '_blank');
+    if (m.seg) { var p = pres(); if (p) { p.seg[m.seg] = true; guardar(); rerender(); } }
+  },
+  copiar: function(t){
+    var m = MSGS[+t.dataset.i]; if (!m) return;
+    var ok = function(){ toast('Copiato: incollalo dove vuoi'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m.txt).then(ok, function(){ copiaVieja(m.txt); ok(); });
+    else { copiaVieja(m.txt); ok(); }
+  },
+  chipAdi: function(t){ var el = document.getElementById('adT'); if (el) { el.value = t.dataset.n; document.getElementById('adM').focus(); } },
+  addAdi: function(){
+    var tx = document.getElementById('adT').value.trim(), mo = num(document.getElementById('adM').value);
+    if (!tx || !mo) { toast('Scrivi cos\'è e quanto costa'); return; }
+    pres().adi.push({txt:tx, monto:mo, estado:'pend', ts:Date.now()}); guardar(); rerender(); toast('Aggiunto: adesso chiedigli l\'OK su WhatsApp');
+  },
+  delAdi: function(t){ var p = pres(); if (!confirm('Eliminare questo extra?')) return; p.adi.splice(+t.dataset.i, 1); guardar(); rerender(); },
+  pgTipo: function(t){ var s = t.parentNode.children; for (var i = 0; i < s.length; i++) s[i].className = s[i] === t ? 'on' : ''; },
+  addPago: function(){
+    var mo = num(document.getElementById('pgM').value); if (!mo) { toast('Scrivi l\'importo che hai ricevuto'); return; }
+    var on = document.querySelector('#pgT .on');
+    pres().pagos.push({monto:mo, txt:on ? on.dataset.v : 'Pagamento', fecha:hoy()}); guardar(); rerender(); toast('Pagamento segnato');
+  },
+  delPago: function(t){ var p = pres(); if (!confirm('Eliminare questo pagamento?')) return; p.pagos.splice(+t.dataset.i, 1); guardar(); rerender(); },
+  volante: function(){
+    if (!window.jspdf) { toast('Sto caricando… riprova tra un secondo (serve internet)'); return; }
+    var doc; try { doc = pdfVolante(); } catch (e) { toast('Non è stato possibile creare il PDF'); return; }
+    var nom = 'Volantini-imbianchino.pdf', blob = doc.output('blob'), file = null;
+    try { file = new File([blob], nom, {type:'application/pdf'}); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file], title:nom}).catch(function(){});
+    else { doc.save(nom); toast('Volantini scaricati'); }
+  },
+  wa: function(){ var p = pres(); window.open(waLink(p.cliente.tel, textoPres(p)), '_blank'); if (p.estado === 'borrador') { p.estado = 'enviado'; guardar(); rerender(); } },
+  waLista: function(){ var p = pres(); window.open(waLink(p.cliente.tel, textoLista(p)), '_blank'); },
+  exportar: function(){
+    var blob = new Blob([JSON.stringify(S)], {type:'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dipingi-e-incassa-copia.json'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Copia salvata in Download');
+  }
+};
+
+app.addEventListener('click', function(e){
+  var t = e.target.closest('[data-go],[data-act]'); if (!t) return;
+  if (t.dataset.go !== undefined && t.dataset.go !== '') { go(t.dataset.go, t.dataset.id); return; }
+  if (t.dataset.act && ACT[t.dataset.act]) ACT[t.dataset.act](t, e);
+});
+app.addEventListener('input', function(e){
+  var t = e.target; if (!t.dataset.b || t.type === 'checkbox') return;
+  setB(t); guardar(); if (vivoFn) vivoFn();
+});
+app.addEventListener('change', function(e){
+  var t = e.target;
+  if (t.id === 'imp' && t.files && t.files[0]) { importar(t.files[0]); return; }
+  if (t.id === 'logoIn' && t.files && t.files[0]) { leerLogo(t.files[0]); return; }
+  if (t.dataset.b && t.type === 'checkbox') { setB(t); guardar(); rerender(); }
+});
+
+/* ============ Logo (OTO 1) ============
+   Se achica a 600×300 como máximo, fondo blanco, JPEG: queda en unos 30-60 KB dentro del celular. */
+function tieneLogo(){ return !!(S.unlock.bar && S.datos.logo); }
+function leerLogo(f){
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 600 / img.width, 300 / img.height), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      S.datos.logo = cv.toDataURL('image/jpeg', 0.88); S.datos.logoR = w / h;
+      guardar(); rerender(); toast('✅ Logo pronto: esce già nei tuoi preventivi');
+    };
+    img.onerror = function(){ toast('Non riesco a leggere questa immagine. Prova con un\'altra foto o screenshot.'); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function importar(f){
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var s = JSON.parse(r.result);
+      if (!s || !s.v || !s.precios) throw 0;
+      if (!confirm('Sostituire quello che c\'è su questo telefono con la copia (' + (s.pres || []).length + ' preventivi)?')) return;
+      localStorage.setItem(KEY, JSON.stringify(s)); S = cargar(); go('inicio'); toast('Copia recuperata');
+    } catch (e) { toast('Questo file non è una copia di ' + APP); }
+  };
+  r.readAsText(f);
+}
+
+function sha(s){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(b){
+    return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  });
+}
+function copiaVieja(t){
+  var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+  document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove();
+}
+function probarCodigo(c){
+  c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!c || !window.crypto || !crypto.subtle) return Promise.resolve(null);
+  return sha('pyc:' + c).then(function(h){
+    for (var k in CODIGOS) if (CODIGOS[k] === h) { S.unlock[k] = true; guardar(); return k; }
+    return null;
+  });
+}
+
+/* ============ WhatsApp ============
+   Italia: +39. Un número de hasta 10 cifras es local (347 123 4567 o 02 1234567, el 0 queda); 0039 o +39 ya traen el país. */
+function waLink(tel, txt){
+  var d = String(tel || '').replace(/\D/g, '');
+  if (d) {
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    else if (d.length <= 10) d = '39' + d;
+  }
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(txt);
+}
+function firma(){ return [S.datos.empresa || S.datos.nombre, S.datos.tel].filter(Boolean).join(' · '); }
+function textoPres(p){
+  var r = calc(p);
+  return 'Ciao' + (p.cliente.nombre ? ' ' + p.cliente.nombre : '') + '! Ti mando il preventivo per la pittura (N. ' + pad(p.num) + '):\n\n' +
+    r.det.filter(function(x){ return x.par + x.tec > 0; }).map(function(x){ return '• ' + x.nombre + ': ' + detTxt(x); }).join('\n') +
+    '\n\nManodopera: ' + plata(r.totMO) + (p.conMat ? '\nMateriali: ' + plata(r.totMat) : '\nMateriali: a carico tuo') +
+    '\n*TOTALE: ' + plata(r.total) + '*\n\nValido ' + S.aj.validez + ' giorni.\n' + firma();
+}
+function textoLista(p){
+  var r = calc(p);
+  return 'Ciao' + (p.cliente.nombre ? ' ' + p.cliente.nombre : '') + '! Ecco la lista dei materiali per la pittura:\n\n' +
+    r.mat.map(function(x){ return '☐ ' + x.txt + ': ' + plural(x.cant, x.u); }).join('\n') + '\n\nCon questo basta giusto (c\'è già un margine). ' + firma();
+}
+
+/* ============ PDF ============ */
+function hacerPDF(k){
+  if (!window.jspdf) { toast('Sto caricando… riprova tra un secondo (serve internet)'); return; }
+  var p = pres(), doc;
+  try {
+    doc = k === 'lista' ? pdfLista(p) : k === 'sena' ? pdfSena(p) : k === 'opc' ? pdfOpc(p) : k === 'acta' ? pdfActa(p) : pdfPres(p);
+  } catch (e) { toast('Non è stato possibile creare il PDF'); return; }
+  var nombres = {pres:'Preventivo', lista:'Lista-materiali', sena:'Accordo-e-acconto', opc:'Preventivo-3-opzioni', acta:'Verbale-di-consegna'};
+  var nom = nombres[k] + '-' + pad(p.num) + (p.cliente.nombre ? '-' + p.cliente.nombre.replace(/[^\wàèéìòùÀÈÉÌÒÙ]+/g, '-') : '') + '.pdf';
+  var blob = doc.output('blob');
+  var file = null; try { file = new File([blob], nom, {type:'application/pdf'}); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({files:[file]})) {
+    navigator.share({files:[file], title:nom}).then(function(){ if (k === 'pres' && p.estado === 'borrador') { p.estado = 'enviado'; guardar(); rerender(); } }).catch(function(){});
+  } else {
+    doc.save(nom); toast('PDF scaricato: allegalo nella chat del cliente');
+  }
+}
+function pdfBase(titulo, p){
+  var J = window.jspdf.jsPDF, doc = new J({unit:'mm', format:'a4'}), W = 210, M = 15;
+  var lg = tieneLogo(), lx = M;
+  if (lg) {
+    var lr = S.datos.logoR || 2, lh = 24, lw = lh * lr;
+    if (lw > 60) { lw = 60; lh = lw / lr; }
+    doc.addImage(S.datos.logo, 'JPEG', M, 3 + (24 - lh) / 2, lw, lh);
+    doc.setFillColor(18, 58, 92); doc.rect(0, 30, W, 1.6, 'F');
+    doc.setTextColor(18, 58, 92); lx = M + lw + 5;
+  } else {
+    doc.setFillColor(18, 58, 92); doc.rect(0, 0, W, 30, 'F');
+    doc.setFillColor(255, 201, 40); doc.rect(0, 30, W, 1.6, 'F');
+    doc.setTextColor(255, 255, 255);
+  }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(lg ? 13 : 16);
+  doc.text(doc.splitTextToSize(S.datos.empresa || S.datos.nombre || 'Imbiancatura', W - M - 62 - lx)[0], lx, 13);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+  var dl = [S.datos.empresa ? S.datos.nombre : '', S.datos.tel, S.datos.zona].filter(Boolean);
+  if (lg) {
+    doc.setTextColor(70, 80, 92); doc.setFontSize(8.5);
+    doc.text(doc.splitTextToSize(dl.join('  ·  '), W - M - 62 - lx).slice(0, 2), lx, 19);
+  } else doc.text(dl.join('  ·  '), M, 21);
+  if (lg) doc.setTextColor(18, 58, 92);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(titulo, W - M, 13, {align:'right'});
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text('N. ' + pad(p.num) + '  ·  ' + p.fecha, W - M, 21, {align:'right'});
+  doc.setTextColor(28, 37, 48);
+  var c = {doc:doc, y:42, M:M, W:W};
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text('Cliente:', M, c.y);
+  doc.setFont('helvetica', 'normal'); doc.text([p.cliente.nombre || '-', p.cliente.dir].filter(Boolean).join('  ·  '), M + 17, c.y);
+  c.y += 9; return c;
+}
+function seguro(c, h){ if (c.y + h > 282) { c.doc.addPage(); c.y = 20; } }
+function titulo(c, t){
+  seguro(c, 16); var d = c.doc;
+  d.setFillColor(243, 245, 248); d.rect(c.M, c.y - 5, c.W - 2 * c.M, 7.5, 'F');
+  d.setFont('helvetica', 'bold'); d.setFontSize(10.5); d.text(t, c.M + 2, c.y); c.y += 8;
+  d.setFont('helvetica', 'normal'); d.setFontSize(9.5);
+}
+function filas(c, rows, total){
+  var d = c.doc;
+  rows.forEach(function(f){
+    var ls = d.splitTextToSize(f[0], 105); seguro(c, ls.length * 4.6 + 2);
+    d.text(ls, c.M + 2, c.y); if (f[1]) d.text(f[1], c.M + 145, c.y, {align:'right'}); if (f[2]) d.text(f[2], c.W - c.M - 2, c.y, {align:'right'});
+    c.y += ls.length * 4.6 + 1.4;
+  });
+  if (total) {
+    d.setDrawColor(221, 227, 234); d.line(c.M, c.y - 1.5, c.W - c.M, c.y - 1.5);
+    d.setFont('helvetica', 'bold'); d.text(total[0], c.M + 2, c.y + 3.5); d.text(total[1], c.W - c.M - 2, c.y + 3.5, {align:'right'});
+    d.setFont('helvetica', 'normal'); c.y += 11;
+  } else c.y += 4;
+}
+function parrafo(c, t, tam){
+  var d = c.doc; d.setFontSize(tam || 9.5); var ls = d.splitTextToSize(t, c.W - 2 * c.M - 4);
+  seguro(c, ls.length * 4.6 + 2); d.text(ls, c.M + 2, c.y); c.y += ls.length * 4.6 + 2;
+}
+function cajaTotal(c, txt, monto, sub){
+  seguro(c, 22); var d = c.doc;
+  d.setFillColor(18, 58, 92); d.roundedRect(c.M, c.y, c.W - 2 * c.M, sub ? 18 : 14, 3, 3, 'F');
+  d.setTextColor(255, 255, 255); d.setFont('helvetica', 'bold'); d.setFontSize(12); d.text(txt, c.M + 5, c.y + 9);
+  d.setFontSize(16); d.text(monto, c.W - c.M - 5, c.y + 9.5, {align:'right'});
+  if (sub) { d.setFont('helvetica', 'normal'); d.setFontSize(8.5); d.text(sub, c.M + 5, c.y + 14.5); }
+  d.setTextColor(28, 37, 48); d.setFont('helvetica', 'normal'); c.y += (sub ? 18 : 14) + 8;
+}
+function condiciones(c, extra){
+  titulo(c, 'Condizioni');
+  ['Validità: ' + S.aj.validez + ' giorni dalla data del preventivo.',
+   'Garanzia: ' + S.aj.garantia + '.',
+   'I lavori che non compaiono in questo preventivo (riparazioni, extra o modifiche chieste dal cliente) si preventivano e si pagano a parte, prima di farli.']
+    .concat(S.unlock.aum ? ['Passato il periodo di validità, il prezzo si aggiorna con i prezzi di materiali e manodopera di quel mese.'] : [])
+    .concat(extra || []).forEach(function(t){ parrafo(c, '- ' + t); });
+}
+function pdfPres(p){
+  var r = calc(p), c = pdfBase('PREVENTIVO', p);
+  titulo(c, 'Lavoro da eseguire');
+  filas(c, r.det.filter(function(x){ return x.par + x.tec > 0; }).map(function(x){ return [x.nombre + ': ' + detTxt(x)]; }));
+  titulo(c, 'Manodopera');
+  filas(c, r.mo.map(function(x){ return [x.txt, x.u ? cantTxt(x.cant, x.u) : '', plata(x.tot)]; }), ['Totale manodopera', plata(r.totMO)]);
+  if (p.conMat) {
+    titulo(c, 'Materiali');
+    filas(c, r.mat.map(function(x){ return [x.txt, plural(x.cant, x.u), plata(x.tot)]; }), ['Totale materiali', plata(r.totMat)]);
+  } else { titulo(c, 'Materiali'); parrafo(c, 'I materiali li compra il cliente (non sono inclusi nel totale).'); c.y += 2; }
+  cajaTotal(c, 'TOTALE', plata(r.total), p.conMat ? 'Manodopera + materiali' : 'Solo manodopera');
+  condiciones(c, p.notas ? ['Note: ' + p.notas] : []);
+  return c.doc;
+}
+function pdfLista(p){
+  var r = calc(p), c = pdfBase('LISTA MATERIALI', p);
+  parrafo(c, 'Per: ' + r.det.filter(function(x){ return x.par + x.tec > 0; }).map(function(x){ return x.nombre; }).join(', ') + '. Compra esattamente questo: le quantità hanno già un margine del ' + S.aj.desperdicio + ' %, così non avanza e non manca niente.', 10);
+  c.y += 2; titulo(c, 'Da comprare');
+  filas(c, r.mat.map(function(x){ return ['[  ]  ' + x.txt, plural(x.cant, x.u), p.listaPrecios ? 'circa ' + plata(x.tot) : '']; }),
+    p.listaPrecios ? ['Totale indicativo', plata(r.totMat)] : null);
+  parrafo(c, 'Chiedi la stessa marca e lo stesso colore per tutti i secchi. Se al colorificio manca qualcosa, avvisami prima di cambiarlo con un altro.');
+  return c.doc;
+}
+function pdfSena(p){
+  var r = calc(p), s = p.sena, se = r100(r.total * num(s.pct) / 100), c = pdfBase('ACCORDO DI LAVORO', p);
+  titulo(c, 'Lavoro');
+  parrafo(c, 'Secondo il preventivo N. ' + pad(p.num) + ' del ' + p.fecha + ': ' + r.det.filter(function(x){ return x.par + x.tec > 0; }).map(function(x){ return x.nombre + ' (' + detTxt(x) + ')'; }).join('; ') + '.');
+  parrafo(c, p.conMat ? 'I materiali sono inclusi nel prezzo.' : 'I materiali li compra il cliente, secondo la lista che gli passa l\'imbianchino.');
+  c.y += 2; titulo(c, 'Prezzo e pagamenti');
+  filas(c, [['Prezzo totale del lavoro', '', plata(r.total)], ['Acconto alla conferma (' + num(s.pct) + ' %)', '', plata(se)], ['Saldo a fine lavori', '', plata(r.total - se)]]);
+  parrafo(c, 'Modalità di pagamento: ' + (s.forma || '-') + '.');
+  c.y += 2; titulo(c, 'Date');
+  parrafo(c, 'Inizio: ' + (s.inicio || 'da concordare') + '. Durata stimata: ' + (s.plazo ? s.plazo + ' giorni lavorativi' : 'da concordare') + ', salvo pioggia per i lavori esterni e disponibilità dei locali.');
+  condiciones(c, ['Se il cliente annulla dopo la conferma, l\'acconto copre i materiali comprati e i giorni riservati.', 'Il saldo si paga il giorno in cui il lavoro è finito e consegnato.']);
+  c.y += 14; seguro(c, 30); var d = c.doc;
+  d.line(c.M + 5, c.y, c.M + 75, c.y); d.line(c.W - c.M - 75, c.y, c.W - c.M - 5, c.y);
+  d.setFontSize(9); d.text('Firma del cliente', c.M + 40, c.y + 5, {align:'center'}); d.text('Firma dell\'imbianchino', c.W - c.M - 40, c.y + 5, {align:'center'});
+  c.y += 16;
+  titulo(c, 'Ricevuta di acconto');
+  parrafo(c, 'Ricevo da ' + (p.cliente.nombre || '____________________') + ' la somma di ' + plata(se) + ' a titolo di acconto per il lavoro di pittura del preventivo N. ' + pad(p.num) + '.     Data: ____/____/______     Firma: ____________________');
+  return c.doc;
+}
+function pdfOpc(p){
+  var c = pdfBase('PREVENTIVO IN 3 OPZIONI', p);
+  parrafo(c, 'Ti propongo tre opzioni per lo stesso lavoro, così scegli quella che ti conviene di più.', 10); c.y += 2;
+  OPC.forEach(function(o){
+    var r = calc(p, o.o);
+    titulo(c, 'Opzione ' + o.t + (o.k === 'rec' ? '  (quella che ti consiglio)' : ''));
+    parrafo(c, o.d);
+    filas(c, [['Manodopera', '', plata(r.totMO)]].concat(p.conMat ? [['Materiali', '', plata(r.totMat)]] : []), ['Totale opzione ' + o.t, plata(r.total)]);
+  });
+  condiciones(c, p.conMat ? [] : ['I materiali li compra il cliente (non sono inclusi nei totali).']);
+  return c.doc;
+}
+
+function pdfActa(p){
+  var r = calc(p), c = pdfBase('VERBALE DI CONSEGNA', p), tf = totalFinal(p), pg = pagado(p);
+  var ok = p.adi.filter(function(a){ return a.estado === 'ok'; });
+  titulo(c, 'Lavoro eseguito');
+  filas(c, r.det.filter(function(x){ return x.par + x.tec > 0; }).map(function(x){ return [x.nombre + ': ' + detTxt(x)]; })
+    .concat(r.mo.filter(function(x){ return /^Materiale|^Pittura|^Facciata|^Mano in più/.test(x.txt) === false; }).map(function(x){ return [x.txt + (x.u ? ' (' + cantTxt(x.cant, x.u) + ')' : '')]; })));
+  if (ok.length) { titulo(c, 'Extra accettati dal cliente'); filas(c, ok.map(function(a){ return [a.txt, '', plata(num(a.monto))]; }), ['Totale extra', plata(tf - r.total)]); }
+  titulo(c, 'Conto');
+  filas(c, [['Preventivo N. ' + pad(p.num), '', plata(r.total)]].concat(ok.length ? [['Extra accettati', '', plata(tf - r.total)]] : [])
+    .concat([['Totale del lavoro', '', plata(tf)]]).concat(p.pagos.map(function(x){ return ['Pagato: ' + x.txt + ' (' + x.fecha + ')', '', '- ' + plata(num(x.monto))]; })));
+  cajaTotal(c, tf - pg > 0 ? 'SALDO DA PAGARE' : 'LAVORO PAGATO', plata(Math.max(0, tf - pg)), tf - pg > 0 ? 'Modalità di pagamento: ' + (p.sena.forma || 'da concordare') : '');
+  titulo(c, 'Accettazione');
+  parrafo(c, 'Il cliente riceve il lavoro finito e lo accetta, in data ' + hoy() + '. Garanzia: ' + S.aj.garantia + ', da questa data. I lavori nuovi o le modifiche chieste dopo questa consegna si preventivano a parte.');
+  parrafo(c, 'Osservazioni del cliente: ________________________________________________________________');
+  c.y += 16; seguro(c, 20); var d = c.doc;
+  d.line(c.M + 5, c.y, c.M + 75, c.y); d.line(c.W - c.M - 75, c.y, c.W - c.M - 5, c.y);
+  d.setFontSize(9); d.text('Firma del cliente', c.M + 40, c.y + 5, {align:'center'}); d.text('Firma dell\'imbianchino', c.W - c.M - 40, c.y + 5, {align:'center'});
+  return c.doc;
+}
+function pdfVolante(){
+  var J = window.jspdf.jsPDF, d = new J({unit:'mm', format:'a4'}), D = S.datos;
+  var nom = D.empresa || D.nombre || 'Imbianchino', sub = D.empresa ? D.nombre : '', zona = D.zona || '', tel = D.tel || '';
+  [[0, 0], [105, 0], [0, 148.5], [105, 148.5]].forEach(function(o){
+    var x = o[0], y = o[1], cx = x + 52.5;
+    d.setFillColor(18, 58, 92); d.rect(x, y, 105, 40, 'F');
+    d.setFillColor(255, 201, 40); d.rect(x, y + 40, 105, 2, 'F');
+    d.setTextColor(255, 201, 40); d.setFont('helvetica', 'bold'); d.setFontSize(24); d.text('IMBIANCHINO', cx, y + 17, {align:'center'});
+    d.setTextColor(255, 255, 255); d.setFontSize(13); d.text(d.splitTextToSize(nom, 90), cx, y + 27, {align:'center'});
+    d.setFont('helvetica', 'normal'); d.setFontSize(9.5); if (sub || zona) d.text([sub, zona].filter(Boolean).join(' · '), cx, y + 35, {align:'center'});
+    d.setTextColor(28, 37, 48); d.setFont('helvetica', 'bold'); d.setFontSize(11);
+    ['Interni e soffitti', 'Facciate e muri esterni', 'Umidità, crepe e rasature', 'Ringhiere, cancelli e porte'].forEach(function(t, i){ d.text('+  ' + t, x + 14, y + 54 + i * 9); });
+    d.setFont('helvetica', 'normal'); d.setFontSize(10.5);
+    d.text(d.splitTextToSize('Preventivo scritto in giornata, con tutto quello che include. Senza impegno.', 85), cx, y + 96, {align:'center'});
+    d.setFillColor(37, 211, 102); d.roundedRect(x + 8, y + 110, 89, 22, 4, 4, 'F');
+    d.setTextColor(255, 255, 255); d.setFont('helvetica', 'bold'); d.setFontSize(10); d.text('WhatsApp', cx, y + 118, {align:'center'});
+    d.setFontSize(18); d.text(tel || '__________', cx, y + 127.5, {align:'center'});
+    d.setTextColor(28, 37, 48);
+  });
+  d.setDrawColor(150); d.setLineDashPattern([2, 2], 0); d.line(105, 0, 105, 297); d.line(0, 148.5, 210, 148.5);
+  return d;
+}
+
+/* ============ Demo (para el quiz y los anuncios) ============ */
+function demoEstado(){
+  var s = estadoNuevo(); s.listo = true;
+  s.datos = {nombre:'Marco Rossi', empresa:'Imbiancature Rossi', tel:'347 123 4567', zona:'Milano e provincia'};
+  S = s;
+  var p = nuevoPres(); p.cliente = {nombre:'Giulia', tel:'', dir:'Monza'};
+  p.amb = [nuevoAmb('Soggiorno'), nuevoAmb('Camera')];
+  p.amb[0].largo = '4'; p.amb[0].ancho = '3,5'; p.amb[0].enduido = 'parcial';
+  p.amb[1].largo = '3'; p.amb[1].ancho = '3'; p.amb[1].fijador = true;
+  p.ex.muebles = '1'; p.estado = 'enviado'; p.envTs = Date.now() - 86400000 * 2;
+  s.pres.push(p);
+  var p2 = nuevoPres(); p2.cliente = {nombre:'Franco', tel:'', dir:'Sesto San Giovanni'}; p2.ts -= 86400000 * 3; p2.fecha = new Date(p2.ts).toLocaleDateString(LOC);
+  p2.amb[0].nombre = 'Facciata'; p2.amb[0].ext = true; p2.amb[0].modo = 'm2'; p2.amb[0].m2p = '45'; p2.ex.reja = '6'; p2.estado = 'aprobado';
+  p2.mod = {hidro:'45', memb:'20'};
+  p2.adi = [{txt:'Pitturare telai e mazzette', monto:180, estado:'ok', ts:Date.now()}, {txt:'Sistemare intonaco che si stacca', monto:150, estado:'pend', ts:Date.now()}];
+  p2.pagos = [{monto:500, txt:'Acconto', fecha:p2.fecha}];
+  s.pres.push(p2);
+  DEMO_ID = p.id;
+  return s;
+}
+
+/* ============ Arranque ============ */
+var c0 = qs.get('c');
+if (c0) {
+  probarCodigo(c0).then(function(k){
+    history.replaceState(null, '', location.pathname);
+    if (k) { toast('✅ Attivato: ' + TOOLS[k].t); if (k === 'aum') cargarPJ(); render(); }
+  });
+}
+if (S.unlock.aum) cargarPJ();
+if (DEMO) {
+  S.unlock = {lista:true, sena:true, opc:true};
+  /* &otos=1 muestra también las 4 herramientas de después de la compra (para las capturas de los OTOs) */
+  if (qs.get('otos') === '1') { S.unlock.bar = S.unlock.cli = S.unlock.adi = S.unlock.mod = true; }
+  /* &aum=1 muestra «Prezzi del mese» con un mes de EJEMPLO (solo para la captura de la página del OTO) */
+  if (qs.get('aum') === '1') {
+    S.unlock.aum = true;
+    var mEj = {};
+    ['latInt20', 'latInt4', 'latTec20', 'latTec4', 'latExt20', 'latExt4', 'enduidoMat', 'fijadorMat'].forEach(function(id){ mEj[id] = PR0[id]; });
+    var mEj2 = {}; for (var id in mEj) mEj2[id] = rp(mEj[id] * (id.indexOf('lat') === 0 ? 1.04 : 1.03));
+    PJ = {meses:[{mes:'2026-12', nombre:'dicembre 2026', mat:mEj, mo:0}, {mes:'2027-01', nombre:'gennaio 2027 (esempio)', mat:mEj2, mo:1.5}]};
+    S.pres[0].ts -= 86400000 * 20; S.pres[0].fecha = new Date(S.pres[0].ts).toLocaleDateString(LOC);
+  }
+  if (qs.get('ver')) { V.v = qs.get('ver'); V.id = qs.get('p') === '2' ? S.pres[1].id : DEMO_ID; }
+}
+render();
+})();
+</script>
+</body>
+</html>

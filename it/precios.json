@@ -1,0 +1,18 @@
+{
+  "fuentes": "Leroy Merlin Italia y ManoMano (dic/2026); medie italiane",
+  "meses": [
+    {
+      "mes": "2026-12",
+      "nombre": "dicembre 2026",
+      "mo": 0,
+      "nota": "Prezzi di partenza dell'app.",
+      "mat": {
+        "latInt20": 35, "latInt4": 15,
+        "latTec20": 30, "latTec4": 13,
+        "latExt20": 60, "latExt4": 25,
+        "enduidoMat": 30, "fijadorMat": 22,
+        "esmalte": 25, "lija": 1, "cinta": 3, "nylon": 4
+      }
+    }
+  ]
+}
